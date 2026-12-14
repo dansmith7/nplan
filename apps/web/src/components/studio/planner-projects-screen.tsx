@@ -20,6 +20,7 @@ import {
 } from "@/hooks/use-planner-tasks";
 import type { PlannerCategory } from "@/lib/planner-data";
 import { ProjectDocuments } from "./project-documents";
+import { StudioDialog } from "./studio-dialog";
 import "./planner-projects-screen.css";
 
 const statuses: Record<ProjectStatus, string> = {
@@ -102,7 +103,7 @@ export function PlannerProjectsScreen({
   return (
     <div className="projects-screen">
       {selected ? (
-        <div key={selected.id}>
+        <div key={selected.id} className="nplan-enter">
           <button
             type="button"
             className="project-action project-back"
@@ -254,7 +255,7 @@ export function PlannerProjectsScreen({
                       />
                     </h2>
                   )}
-                  <div className="project-grid">
+                  <div className="project-grid nplan-stagger">
                     {groupItems.map((project) => (
                       <button
                         key={project.id}
@@ -378,117 +379,103 @@ function ProjectEditor({
   }
 
   return (
-    <Dialog.Root
-      open
-      onOpenChange={(open) => {
-        if (!open && !saving) onClose();
-      }}
+    <StudioDialog
+      className="planner-modal project-editor"
+      overlayClassName="project-editor-overlay"
+      canClose={!saving}
+      restoreFocus={restoreFocus}
+      onClose={onClose}
     >
-      <Dialog.Portal>
-        <Dialog.Overlay className="project-editor-overlay" />
-        <Dialog.Content
-          className="planner-modal project-editor"
-          aria-describedby={undefined}
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            restoreFocus();
-          }}
-        >
-          <form onSubmit={submit}>
-            <div className="project-panel-title">
-              <Dialog.Title>
-                {project ? "Редактировать проект" : "Новый проект"}
-              </Dialog.Title>
-              <Dialog.Close
-                className="project-action project-icon-action"
-                aria-label="Закрыть"
-                disabled={saving}
-              >
-                <X size={18} />
-              </Dialog.Close>
-            </div>
-            <label>
-              Название
-              <input
-                name="title"
-                required
-                maxLength={160}
-                value={title}
-                onChange={(event) => setTitle(event.target.value)}
-                placeholder="Например, подготовить поставку"
-              />
-            </label>
-            <label>
-              Описание
-              <textarea
-                name="description"
-                defaultValue={project?.description}
-                maxLength={4000}
-                rows={3}
-                placeholder="Что должно получиться?"
-              />
-            </label>
-            <div className="modal-two-columns">
-              <label>
-                Направление
-                <select
-                  name="category"
-                  required
-                  defaultValue={
-                    project?.category_id ??
-                    defaultCategoryId ??
-                    categories.find((item) => item.name === "Личное")?.id
-                  }
-                >
-                  {categories.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Статус
-                <select
-                  name="status"
-                  defaultValue={project?.status ?? "active"}
-                >
-                  {Object.entries(statuses).map(([id, label]) => (
-                    <option key={id} value={id}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <label>
-              Срок
-              <input
-                type="date"
-                name="due"
-                defaultValue={project?.due_date ?? ""}
-              />
-            </label>
-            {error && (
-              <p className="project-error" role="alert">
-                Не удалось сохранить проект. Попробуйте ещё раз.
-              </p>
-            )}
-            <button
-              type="submit"
-              className="project-action project-primary"
-              disabled={saving || !title.trim()}
+      <form onSubmit={submit}>
+        <div className="project-panel-title">
+          <Dialog.Title>
+            {project ? "Редактировать проект" : "Новый проект"}
+          </Dialog.Title>
+          <Dialog.Close
+            className="project-action project-icon-action"
+            aria-label="Закрыть"
+            disabled={saving}
+          >
+            <X size={18} />
+          </Dialog.Close>
+        </div>
+        <label>
+          Название
+          <input
+            name="title"
+            required
+            maxLength={160}
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            placeholder="Например, подготовить поставку"
+          />
+        </label>
+        <label>
+          Описание
+          <textarea
+            name="description"
+            defaultValue={project?.description}
+            maxLength={4000}
+            rows={3}
+            placeholder="Что должно получиться?"
+          />
+        </label>
+        <div className="modal-two-columns">
+          <label>
+            Направление
+            <select
+              name="category"
+              required
+              defaultValue={
+                project?.category_id ??
+                defaultCategoryId ??
+                categories.find((item) => item.name === "Личное")?.id
+              }
             >
-              {saving
-                ? "Сохраняю…"
-                : project
-                  ? "Сохранить проект"
-                  : "Создать проект"}
-            </button>
-          </form>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+              {categories.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Статус
+            <select name="status" defaultValue={project?.status ?? "active"}>
+              {Object.entries(statuses).map(([id, label]) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <label>
+          Срок
+          <input
+            type="date"
+            name="due"
+            defaultValue={project?.due_date ?? ""}
+          />
+        </label>
+        {error && (
+          <p className="project-error" role="alert">
+            Не удалось сохранить проект. Попробуйте ещё раз.
+          </p>
+        )}
+        <button
+          type="submit"
+          className="project-action project-primary"
+          disabled={saving || !title.trim()}
+        >
+          {saving
+            ? "Сохраняю…"
+            : project
+              ? "Сохранить проект"
+              : "Создать проект"}
+        </button>
+      </form>
+    </StudioDialog>
   );
 }
 

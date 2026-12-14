@@ -145,7 +145,7 @@
   border-radius: 9px;
   background: #171613;
   box-shadow: 0 14px 32px #0000;
-  transition: transform var(--motion-enter) var(--motion-ease-out), box-shadow var(--motion-enter) ease;
+  transition: transform var(--motion-enter) var(--motion-ease-out), box-shadow var(--motion-enter) var(--motion-ease-out);
 }
 .movie-card:hover .movie-poster {
   transform: translateY(-3px);
@@ -271,7 +271,7 @@
   gap: 14px;
   text-align: left;
   cursor: pointer;
-  transition: transform var(--motion-quick) var(--motion-ease-out), border-color var(--motion-quick) ease;
+  transition: transform var(--motion-quick) var(--motion-ease-out), border-color var(--motion-quick) var(--motion-ease-out);
 }
 .generic-collection-card:hover {
   transform: translateY(-1px);
@@ -347,7 +347,7 @@
 }
 @keyframes generic-spin { to { transform: rotate(360deg); } }
 .movie-editor {
-  width: min(650px, 100%);
+  --studio-dialog-width: 650px;
   max-height: min(820px, calc(100vh - 40px));
   overflow-y: auto;
 }

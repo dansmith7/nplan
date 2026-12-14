@@ -1,5 +1,6 @@
 import * as React from "react";
 import * as Dialog from "@radix-ui/react-dialog";
+import { StudioDialog } from "./studio-dialog";
 import { Check, ChevronRight, MoonStar, Pencil, Plus, Sunrise, Trash2 } from "lucide-react";
 import "./planner-sleep-screen.css";
 import "./planner-sleep-chart.css";
@@ -126,39 +127,34 @@ function EntryDialog({ title, description, submitLabel, onClose, onSave, childre
   onSave: () => Promise<void>;
   children: React.ReactNode;
 }) {
-  const trigger = React.useRef<HTMLElement | null>(null);
   const [saving, setSaving] = React.useState(false);
   const [error, setError] = React.useState(false);
-  const close = () => { if (!saving) onClose(); };
 
   return (
-    <Dialog.Root open onOpenChange={(open) => { if (!open) close(); }}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="sleep-form-backdrop" />
-        <Dialog.Content
-          className="sleep-form"
-          onOpenAutoFocus={() => { trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; }}
-          onCloseAutoFocus={(event) => { event.preventDefault(); trigger.current?.focus({ preventScroll: true }); }}
-        >
-          <header><Dialog.Title asChild><h2>{title}</h2></Dialog.Title><button type="button" onClick={close} disabled={saving}>Закрыть</button></header>
-          <Dialog.Description className="sleep-form-intro">{description}</Dialog.Description>
-          <form onSubmit={async (event) => {
-            event.preventDefault();
-            if (saving) return;
-            setSaving(true);
-            setError(false);
-            try { await onSave(); } catch { setError(true); setSaving(false); }
-          }}>
-            {children}
-            {error && <p role="alert">Не удалось сохранить. Проверь запись и попробуй ещё раз.</p>}
-            <footer>
-              <button type="button" onClick={close} disabled={saving}>Отмена</button>
-              <button className="sleep-primary" type="submit" disabled={saving}><Check size={16} />{saving ? "Сохраняем…" : submitLabel}</button>
-            </footer>
-          </form>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+    <StudioDialog
+      className="sleep-form"
+      overlayClassName="sleep-form-backdrop"
+      canClose={!saving}
+      onClose={onClose}
+      described
+    >
+      <header><Dialog.Title asChild><h2>{title}</h2></Dialog.Title><Dialog.Close disabled={saving}>Закрыть</Dialog.Close></header>
+      <Dialog.Description className="sleep-form-intro">{description}</Dialog.Description>
+      <form onSubmit={async (event) => {
+        event.preventDefault();
+        if (saving) return;
+        setSaving(true);
+        setError(false);
+        try { await onSave(); } catch { setError(true); setSaving(false); }
+      }}>
+        {children}
+        {error && <p role="alert">Не удалось сохранить. Проверь запись и попробуй ещё раз.</p>}
+        <footer>
+          <Dialog.Close disabled={saving}>Отмена</Dialog.Close>
+          <button className="sleep-primary" type="submit" disabled={saving}><Check size={16} />{saving ? "Сохраняем…" : submitLabel}</button>
+        </footer>
+      </form>
+    </StudioDialog>
   );
 }
 

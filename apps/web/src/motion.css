@@ -1,0 +1,144 @@
+/* The NPlan equivalents of Arc's fast, standard, enter and exit motion. */
+:root {
+  --motion-quick: 160ms;
+  --motion-standard: 240ms;
+  --motion-enter: 280ms;
+  --motion-panel: 320ms;
+  --motion-exit: 180ms;
+  --motion-reveal: 420ms;
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+}
+
+@keyframes nplan-reveal {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@keyframes nplan-surface-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--motion-surface-offset, 8px);
+    scale: 0.985;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+    scale: none;
+  }
+}
+
+@keyframes nplan-surface-out {
+  from {
+    opacity: 1;
+    translate: none;
+    scale: none;
+  }
+  to {
+    opacity: 0;
+    translate: 0 var(--motion-surface-offset, 8px);
+    scale: 0.985;
+  }
+}
+
+@keyframes nplan-scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nplan-scrim-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.nplan-enter,
+.nplan-stagger > :where(:nth-child(-n + 5)) {
+  animation: nplan-reveal var(--motion-enter) var(--motion-ease-enter) backwards;
+}
+
+.nplan-stagger > :where(:nth-child(2)) {
+  animation-delay: 25ms;
+}
+.nplan-stagger > :where(:nth-child(3)) {
+  animation-delay: 50ms;
+}
+.nplan-stagger > :where(:nth-child(4)) {
+  animation-delay: 75ms;
+}
+.nplan-stagger > :where(:nth-child(5)) {
+  animation-delay: 100ms;
+}
+
+.nplan-dialog-surface[data-state="open"] {
+  animation: nplan-surface-in var(--motion-panel) var(--motion-ease-enter) both;
+}
+
+.nplan-scrim[data-state="open"] {
+  animation: nplan-scrim-in var(--motion-standard) var(--motion-ease-out) both;
+}
+
+.nplan-popover {
+  --motion-surface-offset: 4px;
+  transform-origin: var(--radix-popper-transform-origin, center);
+}
+
+.nplan-popover[data-side="bottom"] {
+  --motion-surface-offset: -4px;
+}
+
+.nplan-popover:not([data-state="closed"]),
+.nplan-toast[data-state="open"] {
+  animation: nplan-surface-in var(--motion-standard) var(--motion-ease-enter)
+    both;
+}
+
+.nplan-dialog-surface[data-state="closed"],
+.nplan-popover[data-state="closed"],
+.nplan-toast[data-state="closed"] {
+  animation: nplan-surface-out var(--motion-exit) var(--motion-ease-exit) both;
+}
+
+.nplan-scrim[data-state="closed"] {
+  animation: nplan-scrim-out var(--motion-exit) var(--motion-ease-exit) both;
+}
+
+.landing-reveal {
+  opacity: 0;
+  translate: 0 var(--reveal-offset, 8px);
+  transition:
+    opacity var(--motion-reveal) var(--motion-ease-enter),
+    translate var(--motion-reveal) var(--motion-ease-enter);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.landing-reveal[data-visible="true"] {
+  opacity: 1;
+  translate: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-reveal {
+    opacity: 1;
+    translate: none;
+  }
+  .landing-story-sticky {
+    display: none !important;
+  }
+  .landing-story-stack {
+    display: block !important;
+  }
+}

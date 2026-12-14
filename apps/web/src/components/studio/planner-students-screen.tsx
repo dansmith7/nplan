@@ -1,4 +1,6 @@
 import * as React from "react";
+import { Close as DialogClose } from "@radix-ui/react-dialog";
+import { StudioDialog } from "./studio-dialog";
 import {
   Check,
   ChevronLeft,
@@ -151,7 +153,7 @@ export function PlannerStudentsScreen() {
         <div className="students-loading">Загружаю учеников…</div>
       ) : null}
       {!students.isLoading && students.data?.length ? (
-        <div className="students-grid">
+        <div className="students-grid nplan-stagger">
           {students.data.map((student) => {
             const studentLessons = allLessons.filter(
               (lesson) => lesson.student.id === student.id
@@ -352,7 +354,7 @@ function StudentProfile({
           </button>
         </header>
         {schedule.length ? (
-          <div className="student-schedule-list">
+          <div className="student-schedule-list nplan-stagger">
             {schedule.map((item) => (
               <article key={item.id}>
                 <div>
@@ -419,12 +421,12 @@ function ScheduleEditor({
   const [startsAt, setStartsAt] = React.useState("18:00");
   const [durationMinutes, setDurationMinutes] = React.useState(60);
   return (
-    <Dialog onClose={onClose}>
+    <Dialog title={"Регулярный урок"} onClose={onClose} canClose={!busy}>
       <div className="modal-top">
         <span>РАСПИСАНИЕ УЧЕНИКА</span>
-        <button onClick={onClose}>
+        <DialogClose aria-label="Закрыть" disabled={busy}>
           <X size={18} />
-        </button>
+        </DialogClose>
       </div>
       <h2>Регулярный урок</h2>
       <div className="modal-two-columns">
@@ -492,12 +494,12 @@ function StudentEditor({
 }) {
   const [name, setName] = React.useState(student === "new" ? "" : student.name);
   return (
-    <Dialog onClose={onClose}>
+    <Dialog title={student === "new" ? "Добавить ученика" : "Карточка ученика"} onClose={onClose} canClose={!busy}>
       <div className="modal-top">
         <span>{student === "new" ? "НОВЫЙ УЧЕНИК" : "КАРТОЧКА УЧЕНИКА"}</span>
-        <button onClick={onClose}>
+        <DialogClose aria-label="Закрыть" disabled={busy}>
           <X size={18} />
-        </button>
+        </DialogClose>
       </div>
       <h2>{student === "new" ? "Добавить ученика" : "Изменить имя"}</h2>
       <label>
@@ -544,12 +546,12 @@ function LessonNotesEditor({
   const [topic, setTopic] = React.useState(lesson.notes?.topic ?? "");
   const [homework, setHomework] = React.useState(lesson.notes?.homework ?? "");
   return (
-    <Dialog onClose={onClose}>
+    <Dialog title={"Урок"} onClose={onClose} canClose={!busy}>
       <div className="modal-top">
         <span>УРОК · {dateFormatter.format(new Date(lesson.starts_at))}</span>
-        <button onClick={onClose}>
+        <DialogClose aria-label="Закрыть" disabled={busy}>
           <X size={18} />
-        </button>
+        </DialogClose>
       </div>
       <h2>{lesson.student.name}</h2>
       <label>
@@ -584,20 +586,23 @@ function LessonNotesEditor({
 function Dialog({
   children,
   onClose,
+  title,
+  canClose,
 }: {
   children: React.ReactNode;
   onClose: () => void;
+  title: string;
+  canClose: boolean;
 }) {
   return (
-    <div className="modal-backdrop" onMouseDown={onClose}>
-      <section
-        className="planner-modal"
-        role="dialog"
-        aria-modal="true"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        {children}
-      </section>
-    </div>
+    <StudioDialog
+      className="planner-modal planner-dialog-centered"
+      overlayClassName="reminder-calendar-overlay"
+      title={title}
+      canClose={canClose}
+      onClose={onClose}
+    >
+      {children}
+    </StudioDialog>
   );
 }

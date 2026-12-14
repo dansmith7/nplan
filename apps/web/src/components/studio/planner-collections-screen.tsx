@@ -1,4 +1,6 @@
 import * as React from "react";
+import { Close as DialogClose } from "@radix-ui/react-dialog";
+import { StudioDialog } from "./studio-dialog";
 import {
   BookOpen,
   Cake,
@@ -183,7 +185,7 @@ export function PlannerCollectionsScreen({
           {groupedItems(filtered).map(([name, items]) => (
             <section className="collection-group" key={name}>
               {(name !== "Без группы" || groupedItems(filtered).length > 1) ? <h2>{name} <small>{items.length}</small></h2> : null}
-              <div className="movie-grid">{items.map((movie) => (
+              <div className="movie-grid nplan-stagger">{items.map((movie) => (
                 <MovieCard key={movie.id} movie={movie} onOpen={() => setEditing(movie)} />
               ))}</div>
             </section>
@@ -283,7 +285,7 @@ function GenericCollection({
       {groupedItems(items).map(([name, groupItems]) => (
         <section className="collection-group" key={name}>
           {(name !== "Без группы" || groupedItems(items).length > 1) ? <h2>{name} <small>{groupItems.length}</small></h2> : null}
-          <div className="generic-collection-list">
+          <div className="generic-collection-list nplan-stagger">
             {groupItems.map((item) => (
               <button className="generic-collection-card" key={item.id} onClick={() => onOpen(item)}>
                 {item.image_url ? (
@@ -384,9 +386,10 @@ function CollectionItemEditor({
   };
 
   return (
-    <div className="modal-backdrop" onMouseDown={onClose}>
-      <form className="planner-modal movie-editor collection-item-editor" onSubmit={submit} onMouseDown={(event) => event.stopPropagation()}>
-        <div className="modal-top"><span>{item ? label.toUpperCase() : `НОВАЯ ЗАПИСЬ · ${label.toUpperCase()}`}</span><button type="button" onClick={onClose} aria-label="Закрыть"><X size={18} /></button></div>
+    <StudioDialog className="planner-modal planner-dialog-centered movie-editor collection-item-editor"
+      overlayClassName="reminder-calendar-overlay" onClose={onClose} canClose={!isSaving} title={item?.title ?? "Новая запись"}>
+      <form onSubmit={submit}>
+        <div className="modal-top"><span>{item ? label.toUpperCase() : `НОВАЯ ЗАПИСЬ · ${label.toUpperCase()}`}</span><DialogClose aria-label="Закрыть" disabled={isSaving}><X size={18} /></DialogClose></div>
         <div className="movie-editor-title"><div><h2>{item ? item.title : "Сохранить на потом."}</h2>{item?.source_url ? <a href={item.source_url} target="_blank" rel="noreferrer">Открыть ссылку <ExternalLink size={12} /></a> : null}</div><LibraryIcon type={type} /></div>
         <div className="movie-form-grid">
           <label className="wide">{type === "birthday" ? "Имя" : "Название"}<input value={title} onChange={(event) => setTitle(event.target.value)} /></label>
@@ -405,7 +408,7 @@ function CollectionItemEditor({
           <button className="complete-modal" disabled={isSaving || confirmingDelete} type="submit">{isSaving ? "Сохраняю…" : "Сохранить"}</button>
         </div>
       </form>
-    </div>
+    </StudioDialog>
   );
 }
 
@@ -548,17 +551,14 @@ function MovieEditor({
   };
 
   return (
-    <div className="modal-backdrop" onMouseDown={onClose}>
-      <form
-        className="planner-modal movie-editor"
-        onSubmit={submit}
-        onMouseDown={(event) => event.stopPropagation()}
-      >
+    <StudioDialog className="planner-modal planner-dialog-centered movie-editor"
+      overlayClassName="reminder-calendar-overlay" onClose={onClose} canClose={!isSaving} title={movie?.title ?? "Новый фильм"}>
+      <form onSubmit={submit}>
         <div className="modal-top">
           <span>{movie ? "КАРТОЧКА ФИЛЬМА" : "НОВЫЙ ФИЛЬМ"}</span>
-          <button type="button" onClick={onClose} aria-label="Закрыть">
+          <DialogClose aria-label="Закрыть" disabled={isSaving}>
             <X size={18} />
-          </button>
+          </DialogClose>
         </div>
         <div className="movie-editor-title">
           <div>
@@ -711,6 +711,6 @@ function MovieEditor({
           </button>
         </div>
       </form>
-    </div>
+    </StudioDialog>
   );
 }

@@ -265,7 +265,7 @@ export function OpenSourceSection() {
       <div className="container mx-auto max-w-6xl px-4">
         <div className="relative overflow-hidden rounded-3xl border border-border/70 bg-[hsl(228_14%_7%)] p-8 text-[hsl(220_13%_93%)] shadow-[0_32px_100px_-40px_hsl(var(--shadow-color)/0.5)] md:p-12">
           <div className="landing-grid-dark pointer-events-none absolute inset-0 opacity-60" />
-          <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[radial-gradient(closest-side,hsl(24_95%_60%/0.35),transparent)] blur-2xl motion-safe:animate-[landing-drift_16s_ease-in-out_infinite]" />
+          <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[radial-gradient(closest-side,hsl(24_95%_60%/0.35),transparent)] blur-2xl" />
           <div className="relative grid items-center gap-10 lg:grid-cols-2">
             <Reveal className="min-w-0">
               <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[hsl(24_95%_60%)]">
@@ -330,7 +330,7 @@ export function OpenSourceSection() {
                     <div
                       key={line}
                       className={cn(
-                        "motion-safe:animate-[landing-line_500ms_cubic-bezier(0.2,0.8,0.2,1)_both]",
+                        "motion-safe:animate-[landing-line_var(--motion-enter)_var(--motion-ease-enter)_both]",
                         line.startsWith("✓") ? "text-emerald-400" : line.startsWith("$") ? "text-white" : "text-white/60"
                       )}
                       style={{ animationDelay: `${i * 140}ms` }}

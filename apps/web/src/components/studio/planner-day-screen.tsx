@@ -134,7 +134,7 @@ export function PlannerDayScreen({ embedded = false }: { embedded?: boolean }) {
           <ChevronRight size={18} />
         </button>
       </nav>
-      <div className="day-grid">
+      <div className="day-grid nplan-stagger">
         <section className="day-panel day-activity">
           <header>
             <Dumbbell size={18} />

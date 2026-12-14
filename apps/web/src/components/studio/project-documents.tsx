@@ -213,7 +213,7 @@ export function ProjectDocuments({ projectId }: { projectId: string }) {
 
       {sectionDraft && (
         <form
-          className="project-document-form"
+          className="project-document-form nplan-enter"
           onSubmit={(event) => void saveSection(event)}
         >
           <label>
@@ -313,7 +313,7 @@ export function ProjectDocuments({ projectId }: { projectId: string }) {
           МБ каждый.
         </p>
       ) : (
-        <ul className="project-rows">
+        <ul className="project-rows nplan-stagger">
           {documents.data.map((file) => (
             <li key={file.key} className="project-document">
               <div className="project-document-row">
@@ -371,7 +371,7 @@ export function ProjectDocuments({ projectId }: { projectId: string }) {
 
               {fileAction?.key === file.key && fileAction.kind === "move" && (
                 <form
-                  className="project-document-form"
+                  className="project-document-form nplan-enter"
                   onSubmit={(event) => void moveFile(event, file)}
                 >
                   <label>

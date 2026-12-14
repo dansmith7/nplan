@@ -1,5 +1,7 @@
 import * as React from "react";
 import * as Dialog from "@radix-ui/react-dialog";
+import { LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { motionTokens } from "@/components/arc/lib/motion-tokens";
 import { reminderStartAt } from "@/lib/planner-calendar-reminders";
 import {
   Bell,
@@ -33,6 +35,7 @@ import {
   X,
 } from "lucide-react";
 import "./studio-dashboard.css";
+import { StudioDialog } from "./studio-dialog";
 import { PlannerStudentsScreen } from "./planner-students-screen";
 import { PlannerProjectsScreen } from "./planner-projects-screen";
 import { PlannerCollectionsScreen } from "./planner-collections-screen";
@@ -312,6 +315,7 @@ function toCalendarEventInput(
   };
 }
 export function StudioDashboard() {
+  const reducedMotion = useReducedMotion();
   const plannerBootstrap = usePlannerBootstrap();
   useDesktopNotifications(plannerBootstrap.data?.profile);
   const plannerTasks = usePlannerTasks();
@@ -374,13 +378,7 @@ export function StudioDashboard() {
 
   const [journalTab, setJournalTab] = React.useState<JournalTab>("day");
   React.useEffect(() => {
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    window.scrollTo({
-      top: 0,
-      behavior: reduceMotion ? "auto" : "smooth",
-    });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, [screen]);
   const tasks = React.useMemo(
     () => (plannerTasks.data ?? []).flatMap((row) => {
@@ -498,23 +496,34 @@ export function StudioDashboard() {
       <PlannerWelcome />
       <aside className="planner-sidebar">
         <div className="planner-mark">n</div>
-        <nav>
-          {navigation.map((item) => (
-            <button
-              key={item.id}
-              className={screen === item.id ? "active" : ""}
-              onClick={() => {
-                if (item.id === "projects") setProjectEntry(undefined);
-                setScreen(item.id);
-              }}
-              title={item.label}
-              aria-label={item.label}
-              aria-current={screen === item.id ? "page" : undefined}
-            >
-              {item.icon}
-              <span>{item.label}</span>
-            </button>
-          ))}
+        <nav aria-label="Разделы NPlan">
+          <LayoutGroup id="planner-navigation">
+            {navigation.map((item) => (
+              <button
+                key={item.id}
+                className={screen === item.id ? "active" : ""}
+                onClick={() => {
+                  if (item.id === "projects") setProjectEntry(undefined);
+                  setScreen(item.id);
+                }}
+                title={item.label}
+                aria-label={item.label}
+                aria-current={screen === item.id ? "page" : undefined}
+              >
+                {screen === item.id && (
+                  <motion.span
+                    className="planner-nav-indicator"
+                    layoutId="active-section"
+                    transition={reducedMotion ? { duration: 0 } : motionTokens.spring.smooth}
+                    initial={false}
+                    aria-hidden="true"
+                  />
+                )}
+                {item.icon}
+                <span className="planner-nav-label">{item.label}</span>
+              </button>
+            ))}
+          </LayoutGroup>
         </nav>
         <button
           className="sidebar-bell"
@@ -574,7 +583,7 @@ export function StudioDashboard() {
           </div>
         </header>
         <main>
-          <div className="planner-screen-stage" key={screen}>
+          <div className="planner-screen-stage nplan-enter" key={screen}>
             {screen === "planner" ? (
               <PlannerScreen
                 tasks={tasks}
@@ -835,7 +844,7 @@ function PlannerScreen({
           </div>
           <p>Проекты и задачи по направлениям</p>
         </div>
-        <div className="category-scroll">
+        <div className="category-scroll nplan-stagger">
           {categories.map((category) => {
             const categoryId = categoryIds.get(category);
             return (
@@ -1687,12 +1696,12 @@ function CalendarEventModal({
     }
   };
   return (
-    <Modal onClose={onClose} reminder={draft.kind === "reminder"}>
+    <Modal title="Событие" onClose={onClose} reminder={draft.kind === "reminder"}>
       <div className="modal-top">
         <span>{draft.kind === "reminder" ? "Напоминание" : "СОБЫТИЕ В КАЛЕНДАРЕ"}</span>
-        <button onClick={onClose} aria-label="Закрыть событие">
+        <Dialog.Close aria-label="Закрыть событие">
           <X size={18} />
-        </button>
+        </Dialog.Close>
       </div>
       <label>
         Название
@@ -1909,38 +1918,39 @@ function InboxCollectionPicker({
   onChoose: (type: InboxCollectionType) => Promise<void>;
 }) {
   return (
-    <div className="modal-backdrop" onMouseDown={onClose}>
-      <section
-        className="planner-modal inbox-collection-picker"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <div className="modal-top">
-          <span>СОХРАНИТЬ НЕ КАК ЗАДАЧУ</span>
-          <button type="button" onClick={onClose} aria-label="Закрыть">
-            <X size={18} />
+    <StudioDialog
+      className="planner-modal planner-dialog-centered inbox-collection-picker"
+      overlayClassName="reminder-calendar-overlay"
+      title="Куда положить?"
+      canClose={!isSaving}
+      onClose={onClose}
+    >
+      <div className="modal-top">
+        <span>СОХРАНИТЬ НЕ КАК ЗАДАЧУ</span>
+        <Dialog.Close aria-label="Закрыть" disabled={isSaving}>
+          <X size={18} />
+        </Dialog.Close>
+      </div>
+      <div className="inbox-collection-heading">
+        <h2>Куда положить?</h2>
+        <p>{item.title}</p>
+      </div>
+      <div className="inbox-collection-types">
+        {inboxCollectionTypes.map(({ id, label, hint, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            disabled={isSaving}
+            onClick={() => void onChoose(id)}
+          >
+            <Icon size={18} strokeWidth={1.6} />
+            <span><b>{label}</b><small>{hint}</small></span>
+            <ChevronRight size={15} />
           </button>
-        </div>
-        <div className="inbox-collection-heading">
-          <h2>Куда положить?</h2>
-          <p>{item.title}</p>
-        </div>
-        <div className="inbox-collection-types">
-          {inboxCollectionTypes.map(({ id, label, hint, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              disabled={isSaving}
-              onClick={() => void onChoose(id)}
-            >
-              <Icon size={18} strokeWidth={1.6} />
-              <span><b>{label}</b><small>{hint}</small></span>
-              <ChevronRight size={15} />
-            </button>
-          ))}
-        </div>
-        {error ? <p className="modal-error">{error}</p> : null}
-      </section>
-    </div>
+        ))}
+      </div>
+      {error ? <p className="modal-error">{error}</p> : null}
+    </StudioDialog>
   );
 }
 
@@ -2192,12 +2202,12 @@ function TaskModal({
     }
   };
   return (
-    <Modal onClose={onClose}>
+    <Modal title="Задача" onClose={onClose}>
       <div className="modal-top">
         <span>ЗАДАЧА</span>
-        <button onClick={onClose}>
+        <Dialog.Close aria-label="Закрыть">
           <X size={18} />
-        </button>
+        </Dialog.Close>
       </div>
       <label>
         Название
@@ -2321,12 +2331,12 @@ function CreateTaskModal({
   const [time, setTime] = React.useState("");
   const [repeat, setRepeat] = React.useState<Task["repeat"]>("Нет");
   return (
-    <Modal onClose={onClose}>
+    <Modal title="Новая задача" onClose={onClose}>
       <div className="modal-top">
         <span>НОВАЯ ЗАДАЧА</span>
-        <button onClick={onClose}>
+        <Dialog.Close aria-label="Закрыть">
           <X size={18} />
-        </button>
+        </Dialog.Close>
       </div>
       {projectTitle && <p className="project-hint">Проект · {projectTitle}</p>}
       <label>
@@ -2458,12 +2468,12 @@ function LessonModal({
   };
 
   return (
-    <Modal onClose={onClose}>
+    <Modal title="Занятие" onClose={onClose}>
       <div className="modal-top">
         <span>УРОК · {lesson.time}</span>
-        <button onClick={onClose}>
+        <Dialog.Close aria-label="Закрыть">
           <X size={18} />
-        </button>
+        </Dialog.Close>
       </div>
       <h2>{lesson.title.replace("Занятие · ", "")}</h2>
       <label>
@@ -2567,12 +2577,12 @@ function NotificationSettingsModal({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Modal onClose={onClose}>
+    <Modal title="Настройки уведомлений" onClose={onClose}>
       <div className="modal-top">
         <span>УВЕДОМЛЕНИЯ</span>
-        <button onClick={onClose}>
+        <Dialog.Close aria-label="Закрыть">
           <X size={18} />
-        </button>
+        </Dialog.Close>
       </div>
       <h2>Не пропустить важное.</h2>
       {!desktop ? (
@@ -2650,39 +2660,22 @@ function NotificationSettingsModal({ onClose }: { onClose: () => void }) {
 function Modal({
   children,
   onClose,
+  title,
   reminder = false,
 }: {
   children: React.ReactNode;
   onClose: () => void;
+  title: string;
   reminder?: boolean;
 }) {
-  const triggerRef = React.useRef<HTMLElement | null>(null);
-  if (reminder) return (
-    <Dialog.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="reminder-calendar-overlay" />
-        <div className="reminder-calendar-position">
-          <Dialog.Content className="planner-modal" aria-describedby={undefined}
-            onOpenAutoFocus={() => { triggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; }}
-            onCloseAutoFocus={(event) => { event.preventDefault(); triggerRef.current?.focus({ preventScroll: true }); }}
-          >
-            <Dialog.Title className="sr-only">Напоминание</Dialog.Title>
-            {children}
-          </Dialog.Content>
-        </div>
-      </Dialog.Portal>
-    </Dialog.Root>
-  );
   return (
-    <div className="modal-backdrop" onMouseDown={onClose}>
-      <section
-        className="planner-modal"
-        role="dialog"
-        aria-modal="true"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        {children}
-      </section>
-    </div>
+    <StudioDialog
+      className="planner-modal planner-dialog-centered"
+      overlayClassName="reminder-calendar-overlay"
+      title={reminder ? "Напоминание" : title}
+      onClose={onClose}
+    >
+      {children}
+    </StudioDialog>
   );
 }

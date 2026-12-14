@@ -3,7 +3,6 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Calendar, Command, LayoutGrid, Sparkles, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { BorderBeam } from "./border-beam";
 import { useIntro, useReducedMotion, useScrollProgress } from "./motion";
 import { BrowserFrame, ThemedShot, type ShotName } from "./product-shot";
 
@@ -42,17 +41,19 @@ function introStyle(ready: boolean, delay: number, reduced: boolean): React.CSSP
   if (reduced) return {};
   return {
     transition:
-      "opacity 700ms cubic-bezier(0.2,0.8,0.2,1), transform 800ms cubic-bezier(0.2,0.8,0.2,1), filter 700ms ease",
-    transitionDelay: `${delay}ms`,
+      "opacity var(--motion-reveal) var(--motion-ease-enter), transform var(--motion-reveal) var(--motion-ease-enter)",
+    transitionDelay: `${Math.min(delay, 260)}ms`,
     opacity: ready ? 1 : 0,
     transform: ready ? "none" : "translateY(14px)",
-    filter: ready ? "none" : "blur(6px)",
   };
 }
 
 function Showcase({ ready, reduced }: { ready: boolean; reduced: boolean }) {
   const [active, setActive] = React.useState(0);
-  const [paused, setPaused] = React.useState(false);
+  const [hovered, setHovered] = React.useState(false);
+  const [focused, setFocused] = React.useState(false);
+  const [hasPickedView, setHasPickedView] = React.useState(false);
+  const paused = hovered || focused || hasPickedView;
   const tiltRef = useScrollProgress<HTMLDivElement>("page", { distance: 560 });
 
   React.useEffect(() => {
@@ -64,14 +65,18 @@ function Showcase({ ready, reduced }: { ready: boolean; reduced: boolean }) {
   return (
     <div
       className="relative mx-auto mt-14 max-w-[1120px] md:mt-16"
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+      }}
       style={
         reduced
           ? undefined
           : {
-              transition: "opacity 1000ms cubic-bezier(0.2,0.8,0.2,1), transform 1200ms cubic-bezier(0.2,0.8,0.2,1)",
-              transitionDelay: "520ms",
+              transition: "opacity var(--motion-reveal) var(--motion-ease-enter), transform var(--motion-reveal) var(--motion-ease-enter)",
+              transitionDelay: "150ms",
               opacity: ready ? 1 : 0,
-              transform: ready ? "none" : "translateY(48px)",
+              transform: ready ? "none" : "translateY(14px)",
             }
       }
     >
@@ -79,8 +84,8 @@ function Showcase({ ready, reduced }: { ready: boolean; reduced: boolean }) {
       <div
         ref={tiltRef}
         className="relative [--p:0] [perspective:2200px]"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
       >
         <div
           className="relative origin-top will-change-transform"
@@ -100,7 +105,7 @@ function Showcase({ ready, reduced }: { ready: boolean; reduced: boolean }) {
                 <div
                   key={view.id}
                   className={cn(
-                    "absolute inset-0 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+                    "absolute inset-0 transition-[opacity,transform] duration-[var(--motion-reveal)] ease-[var(--motion-ease-enter)]",
                     i === active ? "opacity-100 [transform:none]" : "opacity-0 [transform:scale(1.015)]"
                   )}
                   aria-hidden={i !== active}
@@ -109,7 +114,6 @@ function Showcase({ ready, reduced }: { ready: boolean; reduced: boolean }) {
                 </div>
               ))}
             </div>
-            <BorderBeam size={260} duration={12} delay={2} />
           </BrowserFrame>
 
           {/* Floating details, parallaxed against the frame. */}
@@ -117,7 +121,7 @@ function Showcase({ ready, reduced }: { ready: boolean; reduced: boolean }) {
             className="-left-10 top-[22%]"
             depth={34}
             visible={ready}
-            delay={1250}
+            delay={210}
             reduced={reduced}
           >
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/15 text-primary">
@@ -133,7 +137,7 @@ function Showcase({ ready, reduced }: { ready: boolean; reduced: boolean }) {
             className="-right-8 top-[9%] !p-0"
             depth={-26}
             visible={ready}
-            delay={1450}
+            delay={245}
             reduced={reduced}
           >
             <div
@@ -149,7 +153,7 @@ function Showcase({ ready, reduced }: { ready: boolean; reduced: boolean }) {
             className="-right-6 bottom-[14%]"
             depth={22}
             visible={ready}
-            delay={1650}
+            delay={245}
             reduced={reduced}
           >
             <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgb(16_185_129/0.18)]" />
@@ -174,7 +178,7 @@ function Showcase({ ready, reduced }: { ready: boolean; reduced: boolean }) {
               aria-selected={i === active}
               onClick={() => {
                 setActive(i);
-                setPaused(true);
+                setHasPickedView(true);
               }}
               className={cn(
                 "relative flex items-center gap-1.5 overflow-hidden rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-colors sm:px-3.5 sm:text-[13px]",
@@ -227,10 +231,10 @@ function FloatingChip({
           reduced
             ? undefined
             : {
-                transition: "opacity 600ms ease, transform 700ms cubic-bezier(0.34,1.56,0.64,1)",
-                transitionDelay: `${delay}ms`,
+                transition: "opacity var(--motion-reveal) var(--motion-ease-enter), transform var(--motion-reveal) var(--motion-ease-enter)",
+                transitionDelay: `${Math.min(delay, 260)}ms`,
                 opacity: visible ? 1 : 0,
-                transform: visible ? "none" : "translateY(10px) scale(0.92)",
+                transform: visible ? "none" : "translateY(10px) scale(0.985)",
               }
         }
       >
@@ -251,8 +255,8 @@ export function Hero() {
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="landing-grid absolute inset-0 opacity-70 dark:opacity-40" />
         <div
-          className="absolute left-1/2 top-[-160px] h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,hsl(var(--primary)/0.16),transparent)] blur-2xl motion-safe:animate-[landing-drift_18s_ease-in-out_infinite]"
-          style={{ opacity: ready ? 1 : 0, transition: "opacity 1400ms ease" }}
+          className="absolute left-1/2 top-[-160px] h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,hsl(var(--primary)/0.16),transparent)] blur-2xl"
+          style={{ opacity: ready ? 1 : 0, transition: "opacity var(--motion-reveal) var(--motion-ease-out)" }}
         />
       </div>
 
@@ -275,7 +279,7 @@ export function Hero() {
           {HEADLINE.map((line) => (
             <span key={line.text} className="block">
               {line.text.split(" ").map((word) => {
-                const delay = 90 + wordIndex++ * 55;
+                const delay = 35 + wordIndex++ * 25;
                 return (
                   <span key={`${line.text}-${word}`} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
                     <span
@@ -288,9 +292,9 @@ export function Hero() {
                         reduced
                           ? undefined
                           : {
-                              transition: "transform 900ms cubic-bezier(0.2,0.8,0.2,1), opacity 700ms ease",
-                              transitionDelay: `${delay}ms`,
-                              transform: ready ? "none" : "translateY(105%)",
+                              transition: "transform var(--motion-reveal) var(--motion-ease-enter), opacity var(--motion-reveal) var(--motion-ease-enter)",
+                              transitionDelay: `${Math.min(delay, 260)}ms`,
+                              transform: ready ? "none" : "translateY(0.38em)",
                               opacity: ready ? 1 : 0,
                             }
                       }

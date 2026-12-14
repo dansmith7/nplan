@@ -1,5 +1,6 @@
 import * as React from "react";
 import ReactDOM from "react-dom/client";
+import { MotionConfig } from "motion/react";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
 import {
   QueryClient,
@@ -18,6 +19,7 @@ import { installChunkErrorRecovery } from "@/lib/chunk-error-recovery";
 import { routeTree } from "./routeTree.gen.tsx";
 
 import "./index.css";
+import "./motion.css";
 
 // Recover from stale-deploy chunk loads (vite:preloadError) before any
 // component tree mounts so a failed `React.lazy(...)` triggers exactly one
@@ -147,16 +149,20 @@ function App() {
 
   return (
     <HelmetProvider>
-      {persistOptions ? (
-        <PersistQueryClientProvider
-          client={queryClient}
-          persistOptions={persistOptions}
-        >
-          {inner}
-        </PersistQueryClientProvider>
-      ) : (
-        <QueryClientProvider client={queryClient}>{inner}</QueryClientProvider>
-      )}
+      <MotionConfig reducedMotion="user">
+        {persistOptions ? (
+          <PersistQueryClientProvider
+            client={queryClient}
+            persistOptions={persistOptions}
+          >
+            {inner}
+          </PersistQueryClientProvider>
+        ) : (
+          <QueryClientProvider client={queryClient}>
+            {inner}
+          </QueryClientProvider>
+        )}
+      </MotionConfig>
     </HelmetProvider>
   );
 }

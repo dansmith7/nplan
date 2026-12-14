@@ -62,7 +62,7 @@ function DemoBlock({ block, visible, fresh }: { block: Block; visible: boolean; 
   return (
     <div
       className={cn(
-        "absolute left-1 right-1 z-10 my-0.5 origin-top rounded-md border-l-[3px] transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
+        "absolute left-1 right-1 z-10 my-0.5 origin-top rounded-md border-l-[3px] transition-[opacity,transform] duration-[var(--motion-enter)] ease-[var(--motion-ease-enter)]",
         visible ? "opacity-100 [transform:none]" : "opacity-0 [transform:scaleY(0.6)_translateY(-6px)]",
         fresh && visible && "animate-[landing-ring_1.6s_ease-out_1]"
       )}
@@ -238,7 +238,7 @@ export function AssistantDemo() {
             </div>
             <div
               className={cn(
-                "max-w-[92%] rounded-2xl rounded-bl-md bg-muted/60 px-3.5 py-2 text-[13.5px] leading-snug text-foreground transition-[opacity,transform] duration-500",
+                "max-w-[92%] rounded-2xl rounded-bl-md bg-muted/60 px-3.5 py-2 text-[13.5px] leading-snug text-foreground transition-[opacity,transform] duration-[var(--motion-enter)]",
                 replyVisible ? "opacity-100 [transform:none]" : "translate-y-1 opacity-0"
               )}
             >

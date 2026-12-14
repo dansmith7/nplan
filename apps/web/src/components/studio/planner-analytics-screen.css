@@ -245,7 +245,7 @@
   padding: 17px;
   border-top: 1px solid #34312c;
   background: linear-gradient(110deg, #1d211d, #151513);
-  animation: detail-in 0.18s ease-out;
+  animation: detail-in var(--motion-enter) var(--motion-ease-enter);
 }
 .calendar-detail header {
   align-items: flex-start;

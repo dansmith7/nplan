@@ -525,3 +525,21 @@
 .project-upload-progress {
   margin-top: var(--space-3);
 }
+
+.project-action,
+.project-card {
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+.project-check span {
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+.project-check[aria-pressed="true"] svg {
+  animation: nplan-surface-in var(--motion-standard) var(--motion-ease-enter) backwards;
+  --motion-surface-offset: 2px;
+}

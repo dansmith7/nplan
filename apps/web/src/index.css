@@ -41,10 +41,10 @@
     --shadow-glow: 0 0 40px hsl(var(--primary-glow) / 0.15);
 
     /* Transitions */
-    --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-spring: 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    --transition-fast: var(--motion-quick) var(--motion-ease-out);
+    --transition-base: var(--motion-standard) var(--motion-ease-out);
+    --transition-slow: var(--motion-enter) var(--motion-ease-enter);
+    --transition-spring: var(--motion-panel) var(--motion-ease-enter);
 
     --font-family: "Geist", "Geist Sans", system-ui, sans-serif;
   }
@@ -283,61 +283,27 @@ html.font-jetbrains body {
 /* Animation utilities */
 @layer utilities {
   .animate-in {
-    animation: animate-in 0.3s ease-out both;
+    animation: nplan-reveal var(--motion-enter) var(--motion-ease-enter) both;
   }
 
   .animate-out {
-    animation: animate-out 0.2s ease-out both;
+    animation: nplan-surface-out var(--motion-exit) var(--motion-ease-exit) both;
   }
 
-  @keyframes animate-in {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes animate-out {
-    from {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    to {
-      opacity: 0;
-      transform: translateY(-10px);
-    }
-  }
-
-  /* Linear-style fade slide animation */
   .animate-fade-up {
-    animation: fade-up 0.5s ease-out both;
+    animation: nplan-reveal var(--motion-enter) var(--motion-ease-enter) both;
   }
 
   .animate-fade-up-delay-1 {
-    animation: fade-up 0.5s ease-out 0.1s both;
+    animation: nplan-reveal var(--motion-enter) var(--motion-ease-enter) 35ms both;
   }
 
   .animate-fade-up-delay-2 {
-    animation: fade-up 0.5s ease-out 0.2s both;
+    animation: nplan-reveal var(--motion-enter) var(--motion-ease-enter) 70ms both;
   }
 
   .animate-fade-up-delay-3 {
-    animation: fade-up 0.5s ease-out 0.3s both;
-  }
-
-  @keyframes fade-up {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    animation: nplan-reveal var(--motion-enter) var(--motion-ease-enter) 105ms both;
   }
 
   /* Gradient text */
@@ -558,6 +524,9 @@ html.font-jetbrains body {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -939,11 +908,6 @@ html.font-jetbrains body {
   mask-image: radial-gradient(ellipse 80% 70% at 80% 10%, #000 20%, transparent 70%);
 }
 
-@keyframes landing-drift {
-  0%, 100% { transform: translate(-50%, 0) scale(1); }
-  50% { transform: translate(calc(-50% + 40px), 24px) scale(1.06); }
-}
-
 @keyframes landing-progress {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
@@ -963,13 +927,13 @@ html.font-jetbrains body {
   50% { opacity: 0; }
 }
 
-/* Feature-page shot: leans back, then settles flat on load. */
+/* Feature-page shot settles into place once. */
 @keyframes landing-settle {
-  from { opacity: 0; transform: rotateX(12deg) translateY(28px) scale(0.97); }
+  from { opacity: 0; transform: translateY(10px) scale(0.99); }
   to { opacity: 1; transform: none; }
 }
 .landing-settle {
-  animation: landing-settle 1100ms cubic-bezier(0.2, 0.8, 0.2, 1) 250ms both;
+  animation: landing-settle var(--motion-reveal) var(--motion-ease-enter) 70ms both;
 }
 @media (prefers-reduced-motion: reduce) {
   .landing-settle { animation: none; }

@@ -9,6 +9,7 @@ import {
   lazyRouteComponent,
 } from "@tanstack/react-router";
 import { Toaster } from "./components/ui/toaster";
+import { RouteMotion } from "./components/layout/route-motion";
 
 // Auth pages — these are the entry points for unauthenticated users, so we
 // keep them eager. Everything else (marketing, docs, blog, comparison pages,
@@ -25,7 +26,7 @@ const rootRoute = createRootRoute({
   component: () => {
     return (
       <>
-        <Outlet />
+        <RouteMotion />
         <Toaster />
       </>
     );

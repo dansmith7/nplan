@@ -73,7 +73,7 @@ function StepCopy({ step, active }: { step: Step; active: boolean }) {
   return (
     <div
       className={cn(
-        "transition-[opacity,transform] duration-500 lg:max-w-[400px]",
+        "transition-[opacity,transform] duration-[var(--motion-enter)] lg:max-w-[400px]",
         active ? "opacity-100" : "lg:opacity-30"
       )}
     >
@@ -122,7 +122,7 @@ export function StorySection() {
         {/* Desktop: pinned frame + scrolling copy. */}
         <div
           ref={containerRef}
-          className="relative mt-16 hidden lg:grid lg:grid-cols-[0.8fr_1.2fr] lg:gap-14"
+          className="landing-story-sticky relative mt-16 hidden lg:grid lg:grid-cols-[0.8fr_1.2fr] lg:gap-14"
           style={{ height: `${STEPS.length * 85}vh` }}
         >
           <div className="relative">
@@ -141,7 +141,7 @@ export function StorySection() {
                       <div
                         key={step.shot}
                         className={cn(
-                          "absolute inset-0 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+                          "absolute inset-0 transition-[opacity,transform] duration-[var(--motion-reveal)] ease-[var(--motion-ease-enter)]",
                           i === active ? "opacity-100" : "opacity-0"
                         )}
                         style={{
@@ -161,7 +161,7 @@ export function StorySection() {
                     <span
                       key={step.shot}
                       className={cn(
-                        "w-1.5 rounded-full transition-all duration-500",
+                        "w-1.5 rounded-full transition-[height,background-color] duration-[var(--motion-enter)]",
                         i === active ? "h-6 bg-primary" : i < active ? "h-1.5 bg-primary/40" : "h-1.5 bg-border"
                       )}
                     />
@@ -173,7 +173,7 @@ export function StorySection() {
         </div>
 
         {/* Mobile and tablet: stacked. */}
-        <div className="mt-14 space-y-16 lg:hidden">
+        <div className="landing-story-stack mt-14 space-y-16 lg:hidden">
           {STEPS.map((step) => (
             <Reveal key={step.shot} className="space-y-6">
               <StepCopy step={step} active />

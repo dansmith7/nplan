@@ -669,9 +669,6 @@ html.studio-shell-active.tauri-window #root {
   --line: #f4f1eb21;
   --today: #e8be61;
   --overdue: #f04d3b;
-  --motion-quick: 180ms;
-  --motion-enter: 276ms;
-  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 .planner-shell {
   min-height: 100vh;
@@ -692,6 +689,7 @@ html.studio-shell-active.tauri-window #root {
   box-sizing: border-box;
 }
 .planner-sidebar {
+  --planner-nav-selected-background: var(--paper);
   width: 74px;
   position: fixed;
   inset: 0 auto 0 0;
@@ -721,18 +719,29 @@ html.studio-shell-active.tauri-window #root {
   display: grid;
   place-items: center;
   transition:
-    color var(--motion-quick) ease,
-    background-color var(--motion-quick) ease,
+    color var(--motion-quick) var(--motion-ease-out),
+    background-color var(--motion-quick) var(--motion-ease-out),
     transform var(--motion-quick) var(--motion-ease-out);
 }
 .planner-sidebar button:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 .planner-sidebar nav .active {
-  background: var(--paper);
   color: var(--ink);
 }
-.planner-sidebar nav span {
+.planner-sidebar nav button {
+  position: relative;
+  isolation: isolate;
+}
+.planner-nav-indicator {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--planner-nav-selected-background);
+  pointer-events: none;
+}
+.planner-sidebar nav .planner-nav-label {
   display: none;
 }
 .sidebar-bell {
@@ -791,7 +800,7 @@ html.studio-shell-active.tauri-window #root {
   justify-content: center;
   column-gap: 5px;
   font-family: TTCommons, sans-serif;
-  transition: color 160ms ease;
+  transition: color var(--transition-fast);
 }
 .world-clock:last-child {
   grid-template-areas:
@@ -842,7 +851,7 @@ html.studio-shell-active.tauri-window #root {
   border-radius: 50%;
   background: var(--today);
   box-shadow: 0 0 0 1px #00000029;
-  transition: transform 180ms ease;
+  transition: transform var(--motion-enter) var(--motion-ease-out);
 }
 .clock-switch.right span {
   transform: translateX(18px);
@@ -885,7 +894,6 @@ html.studio-shell-active.tauri-window #root {
 }
 .planner-screen-stage {
   width: 100%;
-  animation: planner-view-in var(--motion-enter) var(--motion-ease-out) both;
 }
 .planner-intro,
 .screen-heading,
@@ -1068,8 +1076,8 @@ html.studio-shell-active.tauri-window #root {
   padding: 9px 8px;
   transition:
     transform var(--motion-quick) var(--motion-ease-out),
-    border-color var(--motion-quick) ease,
-    background-color var(--motion-quick) ease;
+    border-color var(--motion-quick) var(--motion-ease-out),
+    background-color var(--motion-quick) var(--motion-ease-out);
 }
 .task-card:hover {
   transform: translateY(-1px);
@@ -1223,8 +1231,8 @@ html.studio-shell-active.tauri-window #root {
   user-select: none;
   transition:
     transform var(--motion-quick) var(--motion-ease-out),
-    box-shadow var(--motion-quick) ease,
-    opacity var(--motion-quick) ease;
+    box-shadow var(--motion-quick) var(--motion-ease-out),
+    opacity var(--motion-quick) var(--motion-ease-out);
 }
 .calendar-event small {
   display: block;
@@ -1651,7 +1659,7 @@ html.studio-shell-active.tauri-window #root {
   background: var(--panel);
   transition:
     transform var(--motion-quick) var(--motion-ease-out),
-    border-color var(--motion-quick) ease;
+    border-color var(--motion-quick) var(--motion-ease-out);
 }
 .inbox-card:hover {
   transform: translateY(-1px);
@@ -1725,7 +1733,7 @@ html.studio-shell-active.tauri-window #root {
   place-items: center;
 }
 .inbox-collection-picker {
-  width: min(560px, 100%);
+  --studio-dialog-width: 560px;
 }
 .inbox-collection-heading {
   margin: 13px 0 19px;
@@ -1760,7 +1768,7 @@ html.studio-shell-active.tauri-window #root {
   gap: 9px;
   text-align: left;
   cursor: pointer;
-  transition: transform var(--motion-quick) var(--motion-ease-out), background var(--motion-quick) ease;
+  transition: transform var(--motion-quick) var(--motion-ease-out), background var(--motion-quick) var(--motion-ease-out);
 }
 .inbox-collection-types > button:hover {
   transform: translateY(-1px);
@@ -1801,7 +1809,7 @@ html.studio-shell-active.tauri-window #root {
   position: relative;
   transition:
     transform var(--motion-quick) var(--motion-ease-out),
-    box-shadow var(--motion-quick) ease;
+    box-shadow var(--motion-quick) var(--motion-ease-out);
 }
 .student-card:hover {
   transform: translateY(-1px);
@@ -1866,16 +1874,6 @@ html.studio-shell-active.tauri-window #root {
 .lesson-note svg {
   color: var(--today);
 }
-.modal-backdrop {
-  position: fixed;
-  z-index: 20;
-  inset: 0;
-  padding: 20px;
-  background: #000a;
-  display: grid;
-  place-items: center;
-  animation: planner-backdrop-in 210ms ease-out both;
-}
 .planner-modal {
   width: min(480px, 100%);
   padding: 23px;
@@ -1884,39 +1882,9 @@ html.studio-shell-active.tauri-window #root {
   color: var(--ink);
   box-shadow: 0 20px 70px #0008;
   transform-origin: 50% 46%;
-  animation: planner-modal-in 275ms var(--motion-ease-out) both;
+  animation: nplan-surface-in var(--motion-panel) var(--motion-ease-enter) backwards;
 }
 
-@keyframes planner-view-in {
-  from {
-    opacity: 0;
-    transform: translateY(7px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes planner-backdrop-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes planner-modal-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.988);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
 .modal-top {
   display: flex;
   justify-content: space-between;
@@ -2112,7 +2080,6 @@ html.studio-shell-active.tauri-window #root {
     scroll-behavior: auto;
   }
   .planner-screen-stage,
-  .modal-backdrop,
   .planner-modal {
     animation: none;
   }
@@ -2137,6 +2104,7 @@ html.studio-shell-active.tauri-window #root {
 }
 @media (max-width: 760px) {
   .planner-sidebar {
+    --planner-nav-selected-background: #27241e;
     inset: auto 0 0;
     width: 100%;
     height: calc(68px + env(safe-area-inset-bottom, 0px));
@@ -2166,7 +2134,7 @@ html.studio-shell-active.tauri-window #root {
     padding: 4px 0;
     border-radius: 0;
   }
-  .planner-sidebar nav span {
+  .planner-sidebar nav .planner-nav-label {
     display: block;
     max-width: 100%;
     overflow: hidden;
@@ -2175,7 +2143,6 @@ html.studio-shell-active.tauri-window #root {
     font: 600 10px/1 TTCommons, sans-serif;
   }
   .planner-sidebar nav .active {
-    background: #27241e;
     color: var(--today);
   }
   .sidebar-bell {
@@ -2580,11 +2547,6 @@ html.studio-shell-active.tauri-window #root {
     grid-column: 1 / -1;
     min-height: 38px;
   }
-  .modal-backdrop {
-    box-sizing: border-box;
-    align-items: end;
-    padding: 8px 0 0;
-  }
   .planner-modal {
     box-sizing: border-box;
     width: 100%;
@@ -2667,11 +2629,25 @@ html.studio-shell-active.tauri-window #root {
 .reminder-done-button:disabled { opacity:.6; cursor:wait; }
 
 .reminder-calendar-overlay { position:fixed; inset:0; z-index:50; background:#000a; }
-.reminder-calendar-position { position:fixed; inset:0; z-index:51; display:grid; place-items:center; padding:20px; pointer-events:none; }
-.reminder-calendar-position .planner-modal { max-height:calc(100dvh - 40px); overflow:auto; overscroll-behavior:contain; pointer-events:auto; font-family:TTCommons,sans-serif; }
+.planner-dialog-centered {
+  position: fixed;
+  z-index: 51;
+  top: 50%;
+  left: 50%;
+  width: min(var(--studio-dialog-width, 480px), calc(100% - 40px));
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  transform: translate(-50%, -50%);
+  font-family: TTCommons, sans-serif;
+}
 @media(max-width:720px) {
-  .reminder-calendar-position { padding:8px 0 0; align-items:end; }
-  .reminder-calendar-position .planner-modal { width:100%; max-height:calc(100dvh - 8px); }
+  .planner-dialog-centered {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: calc(100dvh - 8px);
+    transform: none;
+  }
 }
 
 .reminder-undo-banner { display:flex; align-items:center; flex-wrap:wrap; gap:12px; padding:12px 16px; margin:12px 0; border:1px solid var(--line); border-radius:12px; background:#24231e; color:var(--paper); }

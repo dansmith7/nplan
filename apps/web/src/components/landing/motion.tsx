@@ -61,12 +61,13 @@ export function useScrollProgress<T extends HTMLElement>(
 ) {
   const ref = React.useRef<T>(null);
   const { distance = 600, onProgress } = options;
+  const reduced = useReducedMotion();
   const callback = React.useRef(onProgress);
   callback.current = onProgress;
 
   React.useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || reduced || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let frame = 0;
     const update = () => {
       frame = 0;
@@ -91,7 +92,7 @@ export function useScrollProgress<T extends HTMLElement>(
       window.removeEventListener("resize", schedule);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [mode, distance]);
+  }, [mode, distance, reduced]);
 
   return ref;
 }
@@ -101,7 +102,7 @@ export function Reveal({
   children,
   className,
   delay = 0,
-  y = 16,
+  y = 8,
   as: Tag = "div",
 }: {
   children: React.ReactNode;
@@ -115,15 +116,12 @@ export function Reveal({
   return (
     <Component
       ref={ref}
-      className={cn(
-        "transition-[opacity,transform,filter] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
-        inView ? "opacity-100 blur-0" : "opacity-0 blur-[2px]",
-        className
-      )}
+      className={cn("landing-reveal", className)}
+      data-visible={inView}
       style={{
-        transitionDelay: `${delay}ms`,
-        transform: inView ? "none" : `translateY(${y}px)`,
-      }}
+        "--reveal-offset": `${Math.min(y, 12)}px`,
+        "--reveal-delay": `${Math.min(delay, 120)}ms`,
+      } as React.CSSProperties}
     >
       {children}
     </Component>
@@ -131,14 +129,15 @@ export function Reveal({
 }
 
 /** Counts up to `value` once visible. Non-numeric values render as-is. */
-export function CountUp({ value, duration = 1200 }: { value: string; duration?: number }) {
+export function CountUp({ value, duration = 480 }: { value: string; duration?: number }) {
   const { ref, inView } = useInView({ triggerOnce: true });
+  const reduced = useReducedMotion();
   const match = value.match(/^(\D*)(\d+)(.*)$/);
   const target = match ? Number(match[2]) : 0;
   const [current, setCurrent] = React.useState(0);
 
   React.useEffect(() => {
-    if (!inView || !match) return;
+    if (reduced || !inView || !match || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const start = performance.now();
     let frame = requestAnimationFrame(function tick(now) {
       const t = Math.min(1, (now - start) / duration);
@@ -146,7 +145,7 @@ export function CountUp({ value, duration = 1200 }: { value: string; duration?: 
       if (t < 1) frame = requestAnimationFrame(tick);
     });
     return () => cancelAnimationFrame(frame);
-  }, [inView, target, duration]);
+  }, [inView, target, duration, reduced]);
 
-  return <span ref={ref}>{match ? `${match[1]}${current}${match[3]}` : value}</span>;
+  return <span ref={ref} className="tabular-nums">{match && !reduced ? `${match[1]}${current}${match[3]}` : value}</span>;
 }

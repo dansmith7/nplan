@@ -90,7 +90,7 @@ export function sleepIndexBreakdown(entry: PlannerSleepEntry, history: PlannerSl
 }
 
 export function dayScore(report: SleepReport) {
-  return Math.round((report.energy + (11 - report.sleepiness) + report.clarity + report.mood) * 2.5);
+  return Math.min(100, Math.round((report.energy + (11 - report.sleepiness) + report.clarity + report.mood) * 2.5));
 }
 
 export function sleepIndex(entry: PlannerSleepEntry, history: PlannerSleepEntry[]) {

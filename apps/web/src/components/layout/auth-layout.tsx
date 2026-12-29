@@ -35,7 +35,7 @@ export function AuthLayout({ children, className }: AuthLayoutProps) {
         {/* Card */}
         <div
           className={cn(
-            "w-full rounded-xl border border-border/40 bg-card/50 p-6 shadow-sm",
+            "w-full rounded-3xl bg-card p-7 shadow-lg shadow-black/5 [&_input]:h-11 [&_input]:rounded-xl [&_input]:border-0 [&_input]:bg-muted [&_input]:px-3.5 [&_button]:rounded-xl",
             className
           )}
         >

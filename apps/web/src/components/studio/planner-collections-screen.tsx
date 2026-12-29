@@ -1,6 +1,5 @@
+import { PlannerModal, DeleteAction } from "./planner-modal";
 import * as React from "react";
-import { Close as DialogClose } from "@radix-ui/react-dialog";
-import { StudioDialog } from "./studio-dialog";
 import {
   BookOpen,
   Cake,
@@ -13,8 +12,6 @@ import {
   Search,
   ShoppingBag,
   Star,
-  Trash2,
-  X,
 } from "lucide-react";
 import {
   type CollectionItemInput,
@@ -233,7 +230,6 @@ export function PlannerCollectionsScreen({
             editing === "new"
               ? undefined
               : async () => {
-                  if (!window.confirm(`Удалить «${editing.title}»?`)) return;
                   await movies.remove.mutateAsync(editing.id);
                   setEditing(null);
                 }
@@ -354,7 +350,6 @@ function CollectionItemEditor({
   const [contentKind, setContentKind] = React.useState(item?.learning?.content_kind ?? "other");
   const [contentStatus, setContentStatus] = React.useState(item?.learning?.status ?? "saved");
   const [error, setError] = React.useState<string | null>(null);
-  const [confirmingDelete, setConfirmingDelete] = React.useState(false);
   const label = collectionTypes.find((entry) => entry.id === type)?.label ?? "Коллекция";
 
   const submit = async (event: React.FormEvent) => {
@@ -381,16 +376,14 @@ function CollectionItemEditor({
       await onDelete();
     } catch {
       setError("Не удалось удалить запись.");
-      setConfirmingDelete(false);
     }
   };
 
   return (
-    <StudioDialog className="planner-modal planner-dialog-centered movie-editor collection-item-editor"
-      overlayClassName="reminder-calendar-overlay" onClose={onClose} canClose={!isSaving} title={item?.title ?? "Новая запись"}>
+    <PlannerModal canClose={!isSaving} className="movie-editor collection-item-editor" onClose={onClose}
+      title={item ? item.title : "Новая запись"} caption={label}>
       <form onSubmit={submit}>
-        <div className="modal-top"><span>{item ? label.toUpperCase() : `НОВАЯ ЗАПИСЬ · ${label.toUpperCase()}`}</span><DialogClose aria-label="Закрыть" disabled={isSaving}><X size={18} /></DialogClose></div>
-        <div className="movie-editor-title"><div><h2>{item ? item.title : "Сохранить на потом."}</h2>{item?.source_url ? <a href={item.source_url} target="_blank" rel="noreferrer">Открыть ссылку <ExternalLink size={12} /></a> : null}</div><LibraryIcon type={type} /></div>
+        {item?.source_url && <a className="movie-source" href={item.source_url} target="_blank" rel="noreferrer">Открыть ссылку <ExternalLink size={12} /></a>}
         <div className="movie-form-grid">
           <label className="wide">{type === "birthday" ? "Имя" : "Название"}<input value={title} onChange={(event) => setTitle(event.target.value)} /></label>
           <label className="wide">Группа <small className="field-hint">Выберите существующую или введите новую</small><input list="collection-groups" maxLength={80} value={groupName} onChange={(event) => setGroupName(event.target.value)} placeholder="Без группы" /><datalist id="collection-groups">{groups.map((name) => <option key={name} value={name} />)}</datalist></label>
@@ -403,12 +396,11 @@ function CollectionItemEditor({
         </div>
         {error ? <p className="modal-error">{error}</p> : null}
         <div className="modal-footer">
-          {onDelete && !confirmingDelete ? <button className="delete-button" type="button" disabled={isSaving} onClick={() => setConfirmingDelete(true)}><Trash2 size={15} /> Удалить</button> : null}
-          {onDelete && confirmingDelete ? <div className="collection-delete-confirm"><span>Удалить запись?</span><button type="button" disabled={isSaving} onClick={() => setConfirmingDelete(false)}>Отмена</button><button className="delete-button" type="button" disabled={isSaving} onClick={() => void remove()}>{isSaving ? "Удаляю…" : "Удалить"}</button></div> : null}
-          <button className="complete-modal" disabled={isSaving || confirmingDelete} type="submit">{isSaving ? "Сохраняю…" : "Сохранить"}</button>
+          {onDelete && <DeleteAction question="Удалить запись?" disabled={isSaving} onDelete={remove} />}
+          <button className="complete-modal" disabled={isSaving} type="submit">{isSaving ? "Сохраняю…" : "Сохранить"}</button>
         </div>
       </form>
-    </StudioDialog>
+    </PlannerModal>
   );
 }
 
@@ -551,28 +543,11 @@ function MovieEditor({
   };
 
   return (
-    <StudioDialog className="planner-modal planner-dialog-centered movie-editor"
-      overlayClassName="reminder-calendar-overlay" onClose={onClose} canClose={!isSaving} title={movie?.title ?? "Новый фильм"}>
+    <PlannerModal canClose={!isSaving} className="movie-editor" onClose={onClose}
+      title={movie ? movie.title : "Новый фильм"} caption="Коллекция">
       <form onSubmit={submit}>
-        <div className="modal-top">
-          <span>{movie ? "КАРТОЧКА ФИЛЬМА" : "НОВЫЙ ФИЛЬМ"}</span>
-          <DialogClose aria-label="Закрыть" disabled={isSaving}>
-            <X size={18} />
-          </DialogClose>
-        </div>
-        <div className="movie-editor-title">
-          <div>
-            <h2>{movie ? movie.title : "Добавить в коллекцию."}</h2>
-            {movie?.source_url ? (
-              <a href={movie.source_url} target="_blank" rel="noreferrer">
-                Источник <ExternalLink size={12} />
-              </a>
-            ) : null}
-          </div>
-          <Film size={22} />
-        </div>
+        {movie?.source_url && <a className="movie-source" href={movie.source_url} target="_blank" rel="noreferrer">Источник <ExternalLink size={12} /></a>}
         <div className="movie-form-grid">
-          <label className="wide">Группа <small className="field-hint">Выберите существующую или введите новую</small><input list="movie-collection-groups" maxLength={80} value={groupName} onChange={(event) => setGroupName(event.target.value)} placeholder="Без группы" /><datalist id="movie-collection-groups">{groups.map((name) => <option key={name} value={name} />)}</datalist></label>
           <label className="wide">
             {kinopoiskId !== null ? "Название" : "Название — найдём на Кинопоиске"}
             <div className="kinopoisk-title-input">
@@ -629,63 +604,7 @@ function MovieEditor({
               </small>
             ) : null}
           </label>
-          <label className="wide">
-            Оригинальное название
-            <input
-              value={originalTitle}
-              onChange={(event) => setOriginalTitle(event.target.value)}
-            />
-          </label>
-          <label>
-            Год
-            <input
-              type="number"
-              min="1888"
-              max="2200"
-              value={releaseYear}
-              onChange={(event) => setReleaseYear(event.target.value)}
-            />
-          </label>
-          <label>
-            Длительность, мин
-            <input
-              type="number"
-              min="1"
-              value={duration}
-              onChange={(event) => setDuration(event.target.value)}
-            />
-          </label>
-          <label className="wide">
-            Жанры через запятую
-            <input value={genres} onChange={(event) => setGenres(event.target.value)} />
-          </label>
-          <label>
-            Режиссёр
-            <input value={director} onChange={(event) => setDirector(event.target.value)} />
-          </label>
-          <label>
-            Кто посоветовал
-            <input
-              value={recommendedBy}
-              onChange={(event) => setRecommendedBy(event.target.value)}
-            />
-          </label>
-          <label className="wide">
-            Ссылка на постер
-            <input
-              type="url"
-              value={imageUrl}
-              onChange={(event) => setImageUrl(event.target.value)}
-            />
-          </label>
-          <label className="wide">
-            Ссылка на фильм
-            <input
-              type="url"
-              value={sourceUrl}
-              onChange={(event) => setSourceUrl(event.target.value)}
-            />
-          </label>
+          <label className="wide">Группа <small className="field-hint">Выберите существующую или введите новую</small><input list="movie-collection-groups" maxLength={80} value={groupName} onChange={(event) => setGroupName(event.target.value)} placeholder="Без группы" /><datalist id="movie-collection-groups">{groups.map((name) => <option key={name} value={name} />)}</datalist></label>
           <label className="wide">
             Статус
             <select value={status} onChange={(event) => setStatus(event.target.value as MovieStatus)}>
@@ -698,19 +617,79 @@ function MovieEditor({
             Заметка
             <textarea value={note} onChange={(event) => setNote(event.target.value)} />
           </label>
+          <details className="wide movie-details">
+            <summary>Сведения о фильме и ссылки</summary>
+            <div className="movie-form-grid">
+              <label className="wide">
+                Оригинальное название
+                <input
+                  value={originalTitle}
+                  onChange={(event) => setOriginalTitle(event.target.value)}
+                />
+              </label>
+              <label>
+                Год
+                <input
+                  type="number"
+                  min="1888"
+                  max="2200"
+                  value={releaseYear}
+                  onChange={(event) => setReleaseYear(event.target.value)}
+                />
+              </label>
+              <label>
+                Длительность, мин
+                <input
+                  type="number"
+                  min="1"
+                  value={duration}
+                  onChange={(event) => setDuration(event.target.value)}
+                />
+              </label>
+              <label className="wide">
+                Жанры через запятую
+                <input value={genres} onChange={(event) => setGenres(event.target.value)} />
+              </label>
+              <label>
+                Режиссёр
+                <input value={director} onChange={(event) => setDirector(event.target.value)} />
+              </label>
+              <label>
+                Кто посоветовал
+                <input
+                  value={recommendedBy}
+                  onChange={(event) => setRecommendedBy(event.target.value)}
+                />
+              </label>
+              <label className="wide">
+                Ссылка на постер
+                <input
+                  type="url"
+                  value={imageUrl}
+                  onChange={(event) => setImageUrl(event.target.value)}
+                />
+              </label>
+              <label className="wide">
+                Ссылка на фильм
+                <input
+                  type="url"
+                  value={sourceUrl}
+                  onChange={(event) => setSourceUrl(event.target.value)}
+                />
+              </label>
+            </div>
+          </details>
         </div>
         {error ? <p className="modal-error">{error}</p> : null}
         <div className="modal-footer">
-          {onDelete ? (
-            <button className="delete-button" type="button" onClick={() => void onDelete()}>
-              <Trash2 size={15} /> Удалить
-            </button>
-          ) : null}
+          {onDelete && <DeleteAction question={`Удалить «${movie?.title}»?`} disabled={isSaving} onDelete={async () => {
+            try { await onDelete(); } catch { setError("Не удалось удалить фильм."); }
+          }} />}
           <button className="complete-modal" disabled={isSaving} type="submit">
             {isSaving ? "Сохраняю…" : "Сохранить"}
           </button>
         </div>
       </form>
-    </StudioDialog>
+    </PlannerModal>
   );
 }

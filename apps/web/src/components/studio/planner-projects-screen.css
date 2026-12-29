@@ -97,11 +97,12 @@
 .project-category-filter select {
   min-height: 44px;
   max-width: 100%;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  padding: 0 42px 0 14px;
+  appearance: none;
+  border: 0;
+  border-radius: 12px;
   color: var(--paper);
-  background: var(--panel);
+  background: #2b2a27 var(--chevron) right 13px center / 20px no-repeat;
   font: inherit;
   color-scheme: dark;
 }
@@ -412,34 +413,6 @@
   color: var(--project-muted);
 }
 
-.project-editor-overlay {
-  position: fixed;
-  z-index: 20;
-  inset: 0;
-  background: color-mix(in srgb, var(--black) 72%, transparent);
-}
-.project-editor.planner-modal {
-  position: fixed;
-  z-index: 21;
-  inset: 0;
-  margin: auto;
-  width: min(480px, calc(100% - 32px));
-  height: fit-content;
-  max-height: calc(100dvh - 32px);
-  overflow-y: auto;
-  font-family: TTCommons, sans-serif;
-}
-.project-editor .project-primary {
-  background: var(--ink);
-  color: var(--paper);
-  border-color: var(--ink);
-}
-.project-editor .project-primary:enabled:hover {
-  background: var(--panel);
-}
-.project-editor .project-icon-action:enabled:hover {
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
-}
 .project-editor .project-error {
   color: color-mix(in srgb, var(--overdue) 60%, var(--ink));
 }
@@ -460,11 +433,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .project-editor.planner-modal {
-    animation: none;
-  }
-}
 
 .project-document-row small {
   display: block;
@@ -494,11 +462,12 @@
   display: block;
   width: 100%;
   min-height: 44px;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  padding: 0 42px 0 14px;
+  appearance: none;
+  border: 0;
+  border-radius: 12px;
   color: var(--paper);
-  background: var(--panel);
+  background: #2b2a27 var(--chevron) right 13px center / 20px no-repeat;
   font: inherit;
   color-scheme: dark;
 }
@@ -543,3 +512,5 @@
   animation: nplan-surface-in var(--motion-standard) var(--motion-ease-enter) backwards;
   --motion-surface-offset: 2px;
 }
+
+input.project-document-select { background-image: none; padding-right: 14px; }

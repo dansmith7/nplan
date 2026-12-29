@@ -1,5 +1,5 @@
+import { PlannerModal, DeleteAction } from "./planner-modal";
 import * as React from "react";
-import * as Dialog from "@radix-ui/react-dialog";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { motionTokens } from "@/components/arc/lib/motion-tokens";
 import { reminderStartAt } from "@/lib/planner-calendar-reminders";
@@ -10,7 +10,6 @@ import {
   BookOpen,
   Cake,
   Check,
-  ChevronLeft,
   ChevronRight,
   CircleCheck,
   FileText,
@@ -28,19 +27,22 @@ import {
   Send,
   ShoppingBag,
   Sparkles,
-  Trash2,
   UserRound,
   Users,
   WalletCards,
   X,
 } from "lucide-react";
 import "./studio-dashboard.css";
-import { StudioDialog } from "./studio-dialog";
 import { PlannerStudentsScreen } from "./planner-students-screen";
 import { PlannerProjectsScreen } from "./planner-projects-screen";
 import { PlannerCollectionsScreen } from "./planner-collections-screen";
-import { PlannerSleepScreen } from "./planner-sleep-screen";
-import { PlannerDayScreen } from "./planner-day-screen";
+import {
+  JournalDateStrip,
+  JournalHeading,
+  PlannerJournalDay,
+  PlannerJournalWeek,
+  PlannerQuickEntries,
+} from "./planner-journal";
 import { PlannerAnalyticsScreen } from "./planner-analytics-screen";
 import type { CollectionItemType } from "@/hooks/use-planner-movies";
 import { usePlannerProjects, type PlannerProject } from "@/hooks/use-planner-projects";
@@ -321,9 +323,17 @@ export function StudioDashboard() {
   const plannerTasks = usePlannerTasks();
   const plannerInbox = usePlannerInbox();
   const lessonConfirmation = useLessonConfirmationActions();
-  const [calendarWeekStart, setCalendarWeekStart] = React.useState(() =>
-    startOfPlannerWeek(new Date())
+  const [journalDate, setJournalDate] = React.useState(() => localDateKey(new Date()));
+  const calendarWeekStart = React.useMemo(
+    () => startOfPlannerWeek(new Date(`${journalDate}T12:00:00`)),
+    [journalDate]
   );
+  const setCalendarWeekStart = (start: Date) => {
+    setJournalDate((day) => {
+      const current = new Date(`${day}T12:00:00`);
+      return localDateKey(addCalendarDays(start, (current.getDay() + 6) % 7));
+    });
+  };
   const calendarRange = React.useMemo(
     () => ({
       from: calendarWeekStart.toISOString(),
@@ -372,7 +382,9 @@ export function StudioDashboard() {
     displayName && !displayName.includes("@")
       ? displayName.split(" ")[0]
       : "Собранно.";
-  const [screen, setScreen] = React.useState<Screen>("planner");
+  const [screen, setScreen] = React.useState<Screen>(() =>
+    new URLSearchParams(window.location.search).get("view") === "journal" ? "journal" : "planner"
+  );
   const plannerProjects = usePlannerProjects(screen === "planner" || screen === "projects");
   const [projectEntry, setProjectEntry] = React.useState<{ categoryId: string; projectId?: string }>();
 
@@ -481,7 +493,7 @@ export function StudioDashboard() {
     icon: React.ReactNode;
   }> = [
     { id: "planner", label: "Планнер", icon: <Sparkles size={17} /> },
-    { id: "journal", label: "День", icon: <CalendarHeart size={17} /> },
+    { id: "journal", label: "Журнал", icon: <CalendarHeart size={17} /> },
     { id: "inbox", label: "Входящие", icon: <Inbox size={17} /> },
     { id: "students", label: "Ученики", icon: <Users size={17} /> },
     { id: "projects", label: "Проекты", icon: <FolderOpen size={17} /> },
@@ -615,6 +627,9 @@ export function StudioDashboard() {
               <PlannerJournalScreen
                 tab={journalTab}
                 onTabChange={setJournalTab}
+                day={journalDate}
+                today={localDateKey(headerNow)}
+                onDayChange={setJournalDate}
                 events={calendarEvents}
                 weekStart={calendarWeekStart}
                 isLoading={plannerCalendar.isLoading}
@@ -823,6 +838,7 @@ function PlannerScreen({
           <Plus size={16} /> Новая задача
         </button>
       </section>
+      <PlannerQuickEntries today={localDateKey(currentTime)} getToday={() => localDateKey(new Date())} />
       <HomeCalendar
         events={calendarEvents}
         weekStart={calendarWeekStart}
@@ -877,6 +893,9 @@ function PlannerScreen({
 function PlannerJournalScreen({
   tab,
   onTabChange,
+  day,
+  today,
+  onDayChange,
   events,
   weekStart,
   isLoading,
@@ -888,6 +907,9 @@ function PlannerJournalScreen({
 }: {
   tab: JournalTab;
   onTabChange: (tab: JournalTab) => void;
+  day: string;
+  today: string;
+  onDayChange: (day: string) => void;
   events: PlannerEvent[];
   weekStart: Date;
   isLoading: boolean;
@@ -897,51 +919,69 @@ function PlannerJournalScreen({
   onDelete: (id: string) => Promise<unknown>;
   onLesson: (lesson: PlannerEvent) => void;
 }) {
+  const dates = weekDayDates(weekStart);
+  const dayIndex = dates.findIndex((date) => localDateKey(date) === day);
+  const selectedEvents = events.filter((event) => event.day === dayIndex);
+
   return (
-    <section className="journal-screen">
-      <header className="journal-heading">
-        <div>
-          <span>ЛИЧНАЯ БАЗА НАБЛЮДЕНИЙ</span>
-          <h1>День.</h1>
-          <p>Сон, события и заметки о дне — в одном месте.</p>
-        </div>
-        <nav className="journal-tabs" aria-label="Разделы дня">
-          {(
-            [
-              ["week", "Неделя"],
-              ["day", "День"],
-              ["picture", "Картина"],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              className={tab === id ? "active" : ""}
-              key={id}
-              onClick={() => onTabChange(id)}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
-      </header>
-      {tab === "week" ? (
-        <CalendarScreen
-          events={events}
-          weekStart={weekStart}
-          isLoading={isLoading}
-          onWeekChange={onWeekChange}
-          onCreate={onCreate}
-          onUpdate={onUpdate}
-          onDelete={onDelete}
-          onLesson={onLesson}
+    <section className="journal-screen journal-preview">
+      <JournalHeading
+        active={tab}
+        onChange={onTabChange}
+        views={[
+          { id: "day", label: "День" },
+          { id: "week", label: "Неделя" },
+          { id: "picture", label: "Аналитика" },
+        ]}
+      />
+      {tab !== "picture" && (
+        <JournalDateStrip
+          day={day}
+          today={today}
+          dates={dates.map(localDateKey)}
+          weekLabel={formatWeekRange(dates)}
+          weekly={tab === "week"}
+          hasEvents={(date) => events.some((event) => localDateKey(dates[event.day] ?? weekStart) === date)}
+          onDayChange={onDayChange}
+          onWeekChange={(offset) => onWeekChange(addCalendarDays(weekStart, offset * 7))}
         />
-      ) : null}
-      {tab === "day" ? (
-        <div className="journal-day-content">
-          <PlannerDayScreen embedded />
-          <PlannerSleepScreen />
-        </div>
-      ) : null}
-      {tab === "picture" ? <PlannerAnalyticsScreen /> : null}
+      )}
+      <div className="journal-view-transition" key={tab}>
+        {tab === "day" && (
+          <PlannerJournalDay
+            onDayChange={onDayChange}
+            day={day}
+            today={today}
+            agendaSummary={isLoading ? "Загружаем события…" : selectedEvents.length
+              ? formatEventCount(selectedEvents.length)
+              : "На этот день событий нет"}
+            openWeek={() => onTabChange("week")}
+          />
+        )}
+        {tab === "week" && (
+          <div className="journal-week-layout">
+            <PlannerJournalWeek
+              dates={dates.map(localDateKey)}
+              selected={day}
+              onOpenDay={(date) => {
+                onDayChange(date);
+                onTabChange("day");
+              }}
+            />
+            <CalendarScreen
+              events={events}
+              weekStart={weekStart}
+              isLoading={isLoading}
+              selectedDay={dayIndex}
+              onCreate={onCreate}
+              onUpdate={onUpdate}
+              onDelete={onDelete}
+              onLesson={onLesson}
+            />
+          </div>
+        )}
+        {tab === "picture" && <PlannerAnalyticsScreen />}
+      </div>
     </section>
   );
 }
@@ -1224,7 +1264,7 @@ function CalendarScreen({
   events,
   weekStart,
   isLoading,
-  onWeekChange,
+  selectedDay,
   onCreate,
   onUpdate,
   onDelete,
@@ -1233,7 +1273,7 @@ function CalendarScreen({
   events: PlannerEvent[];
   weekStart: Date;
   isLoading: boolean;
-  onWeekChange: (weekStart: Date) => void;
+  selectedDay: number;
   onCreate: (event: PlannerEvent) => Promise<unknown>;
   onUpdate: (event: PlannerEvent) => Promise<unknown>;
   onDelete: (id: string) => Promise<unknown>;
@@ -1264,11 +1304,7 @@ function CalendarScreen({
   // Saturday and Sunday, but this view used to trim them away here, which
   // also made weekend dates unavailable in the event editor.
   const dates = weekDayDates(weekStart);
-  const todayKey = localDateKey(new Date());
-  const todayIndex = dates.findIndex((date) => localDateKey(date) === todayKey);
-  const [selectedDay, setSelectedDay] = React.useState(() =>
-    todayIndex >= 0 ? todayIndex : 0
-  );
+  const todayIndex = dates.findIndex((date) => localDateKey(date) === localDateKey(new Date()));
   const selectedDate = dates[selectedDay] ?? dates[0]!;
   const selectedEvents = events
     .filter((event) => event.day === selectedDay)
@@ -1277,7 +1313,6 @@ function CalendarScreen({
     (date) =>
       `${new Intl.DateTimeFormat("ru-RU", { weekday: "short" }).format(date)}, ${date.getDate()}`
   );
-  const rangeLabel = formatWeekRange(dates);
   const visibleEvents = events;
   const getPlacement = (
     clientY: number,
@@ -1328,7 +1363,7 @@ function CalendarScreen({
     setDragged(null);
     setDragPreview(null);
   };
-  const createDraft = (day = todayIndex >= 0 ? todayIndex : 0): PlannerEvent => ({
+  const createDraft = (day = selectedDay >= 0 ? selectedDay : 0): PlannerEvent => ({
     id: `new-${Date.now()}`,
     day,
     top: eventTop("10:00"),
@@ -1347,22 +1382,9 @@ function CalendarScreen({
   return (
     <section className="calendar-screen">
       <div className="screen-heading">
-        <div>
-          <span>КАЛЕНДАРЬ</span>
-          <h1>Неделя</h1>
-        </div>
+        <h2>Расписание</h2>
         <div className="calendar-controls">
-          <button onClick={() => onWeekChange(addCalendarDays(weekStart, -7))}>
-            <ChevronLeft size={16} />
-          </button>
-          <b>{rangeLabel}</b>
-          <button onClick={() => onWeekChange(addCalendarDays(weekStart, 7))}>
-            <ChevronRight size={16} />
-          </button>
-          <button
-            className="calendar-create"
-            onClick={() => setEditing(createDraft())}
-          >
+          <button className="calendar-create" onClick={() => setEditing(createDraft())}>
             <Plus size={15} /> Событие
           </button>
         </div>
@@ -1407,51 +1429,8 @@ function CalendarScreen({
         </div>
       ) : null}
       <div className="mobile-calendar">
-        <div className="mobile-calendar-toolbar">
-          <div>
-            <span>РАСПИСАНИЕ</span>
-            <h2>{new Intl.DateTimeFormat("ru-RU", { month: "long", year: "numeric" }).format(selectedDate)}</h2>
-          </div>
-          <button
-            className="mobile-calendar-today"
-            type="button"
-            onClick={() => {
-              const today = new Date();
-              onWeekChange(startOfPlannerWeek(today));
-              setSelectedDay((today.getDay() + 6) % 7);
-            }}
-          >
-            Сегодня
-          </button>
-        </div>
-        <div className="mobile-calendar-week-nav">
-          <button type="button" aria-label="Предыдущая неделя" onClick={() => onWeekChange(addCalendarDays(weekStart, -7))}>
-            <ChevronLeft size={19} />
-          </button>
-          <span>{rangeLabel}</span>
-          <button type="button" aria-label="Следующая неделя" onClick={() => onWeekChange(addCalendarDays(weekStart, 7))}>
-            <ChevronRight size={19} />
-          </button>
-        </div>
-        <div className="mobile-calendar-days" aria-label="Выбрать день недели">
-          {dates.map((date, index) => (
-            <button
-              type="button"
-              key={localDateKey(date)}
-              className={`${selectedDay === index ? "is-selected" : ""} ${todayIndex === index ? "is-today" : ""}`}
-              aria-label={new Intl.DateTimeFormat("ru-RU", { weekday: "long", day: "numeric", month: "long" }).format(date)}
-              aria-pressed={selectedDay === index}
-              onClick={() => setSelectedDay(index)}
-            >
-              <span>{new Intl.DateTimeFormat("ru-RU", { weekday: "short" }).format(date).replace(".", "")}</span>
-              <b>{date.getDate()}</b>
-              <i aria-hidden="true" className={events.some((event) => event.day === index) ? "has-events" : ""} />
-            </button>
-          ))}
-        </div>
         <div className="mobile-calendar-day-heading">
           <div>
-            <span>{localDateKey(selectedDate) === todayKey ? "СЕГОДНЯ" : "ВЫБРАННЫЙ ДЕНЬ"}</span>
             <h3>{new Intl.DateTimeFormat("ru-RU", { weekday: "long", day: "numeric", month: "long" }).format(selectedDate)}</h3>
             <p>{selectedEvents.length ? formatEventCount(selectedEvents.length) : "Событий нет"}</p>
           </div>
@@ -1504,7 +1483,7 @@ function CalendarScreen({
             key={day}
             data-day-index={index}
           >
-            <header>{day}</header>
+            <header className={index === selectedDay ? "journal-calendar-selected" : undefined}>{day}</header>
             {dragPreview && dragPreview.day === index ? (
               <div
                 className={`calendar-event drag-preview ${dragPreview.kind}`}
@@ -1684,8 +1663,6 @@ function CalendarEventModal({
     }
   };
   const remove = async () => {
-    if (draft.kind === "reminder") { await save("cancel"); return; }
-    if (!event.isNew && !window.confirm("Удалить это событие?")) return;
     setError(null);
     setIsDeleting(true);
     try {
@@ -1696,13 +1673,7 @@ function CalendarEventModal({
     }
   };
   return (
-    <Modal title="Событие" onClose={onClose} reminder={draft.kind === "reminder"}>
-      <div className="modal-top">
-        <span>{draft.kind === "reminder" ? "Напоминание" : "СОБЫТИЕ В КАЛЕНДАРЕ"}</span>
-        <Dialog.Close aria-label="Закрыть событие">
-          <X size={18} />
-        </Dialog.Close>
-      </div>
+    <PlannerModal onClose={onClose} canClose={!isSaving && !isDeleting} title={draft.kind === "reminder" ? "Напоминание" : event.isNew ? "Новое событие" : "Событие"} caption="Календарь">
       <label>
         Название
         <input
@@ -1783,14 +1754,16 @@ function CalendarEventModal({
       {draft.kind === "reminder" ? <p className="reminder-calendar-note"><Bell size={15} aria-hidden="true" />{draft.reminderRepeat ? `${draft.reminderRepeat}. Изменение времени или «Готово» затронет только эту дату. Настройка повторов — в боте.` : "Одно уведомление в Telegram в назначенное время."}</p> : null}
       {error ? <p className="modal-error" role="alert">{error}</p> : null}
       <div className="modal-footer">
-        <button
-          className="delete-button"
-          disabled={isSaving || isDeleting}
-          onClick={() => void remove()}
-        >
-          <Trash2 size={15} /> {draft.kind === "reminder" ? draft.reminderRepeat ? "Пропустить" : "Отменить" : isDeleting ? "Удаляю…" : "Удалить"}
-        </button>
-        {draft.kind === "reminder" ? <button className="reminder-done-button" disabled={isSaving || isDeleting} onClick={() => void save("done")}><CircleCheck size={16} />Готово</button> : null}
+        {draft.kind === "reminder" ? (
+          <>
+            <button type="button" className="delete-button" disabled={isSaving || isDeleting} onClick={() => void save("cancel")}>
+              {draft.reminderRepeat ? "Пропустить" : "Отменить"}
+            </button>
+            <button type="button" className="save-task" disabled={isSaving || isDeleting} onClick={() => void save("done")}>
+              <CircleCheck size={16} />Готово
+            </button>
+          </>
+        ) : !event.isNew && <DeleteAction question="Удалить это событие?" disabled={isSaving || isDeleting} onDelete={remove} />}
         <button
           className="complete-modal"
           disabled={
@@ -1805,7 +1778,7 @@ function CalendarEventModal({
           <Check size={16} /> {isSaving ? "Сохраняю…" : "Сохранить"}
         </button>
       </div>
-    </Modal>
+    </PlannerModal>
   );
 }
 function InboxScreen({
@@ -1918,39 +1891,26 @@ function InboxCollectionPicker({
   onChoose: (type: InboxCollectionType) => Promise<void>;
 }) {
   return (
-    <StudioDialog
-      className="planner-modal planner-dialog-centered inbox-collection-picker"
-      overlayClassName="reminder-calendar-overlay"
-      title="Куда положить?"
-      canClose={!isSaving}
-      onClose={onClose}
-    >
-      <div className="modal-top">
-        <span>СОХРАНИТЬ НЕ КАК ЗАДАЧУ</span>
-        <Dialog.Close aria-label="Закрыть" disabled={isSaving}>
-          <X size={18} />
-        </Dialog.Close>
-      </div>
-      <div className="inbox-collection-heading">
-        <h2>Куда положить?</h2>
-        <p>{item.title}</p>
-      </div>
-      <div className="inbox-collection-types">
-        {inboxCollectionTypes.map(({ id, label, hint, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            disabled={isSaving}
-            onClick={() => void onChoose(id)}
-          >
-            <Icon size={18} strokeWidth={1.6} />
-            <span><b>{label}</b><small>{hint}</small></span>
-            <ChevronRight size={15} />
-          </button>
-        ))}
-      </div>
-      {error ? <p className="modal-error">{error}</p> : null}
-    </StudioDialog>
+    <PlannerModal title="Куда положить?" className="inbox-collection-picker" canClose={!isSaving} onClose={onClose}>
+        <div className="inbox-collection-heading">
+          <p>{item.title}</p>
+        </div>
+        <div className="inbox-collection-types">
+          {inboxCollectionTypes.map(({ id, label, hint, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              disabled={isSaving}
+              onClick={() => void onChoose(id)}
+            >
+              <Icon size={18} strokeWidth={1.6} />
+              <span><b>{label}</b><small>{hint}</small></span>
+              <ChevronRight size={15} />
+            </button>
+          ))}
+        </div>
+        {error ? <p className="modal-error">{error}</p> : null}
+    </PlannerModal>
   );
 }
 
@@ -2190,7 +2150,6 @@ function TaskModal({
     }
   };
   const remove = async () => {
-    if (!window.confirm("Удалить эту задачу?")) return;
     setError(null);
     setIsDeleting(true);
     try {
@@ -2202,13 +2161,7 @@ function TaskModal({
     }
   };
   return (
-    <Modal title="Задача" onClose={onClose}>
-      <div className="modal-top">
-        <span>ЗАДАЧА</span>
-        <Dialog.Close aria-label="Закрыть">
-          <X size={18} />
-        </Dialog.Close>
-      </div>
+    <PlannerModal onClose={onClose} title="Задача">
       <label>
         Название
         <input
@@ -2280,13 +2233,7 @@ function TaskModal({
       </button>
       {error ? <p className="modal-error">{error}</p> : null}
       <div className="modal-footer">
-        <button
-          className="delete-button"
-          disabled={isSaving || isDeleting}
-          onClick={() => void remove()}
-        >
-          <Trash2 size={15} /> {isDeleting ? "Удаляю…" : "Удалить"}
-        </button>
+        <DeleteAction question="Удалить эту задачу?" disabled={isSaving || isDeleting} onDelete={remove} />
         <button
           className="save-task"
           disabled={isSaving || isDeleting || !draft.title.trim()}
@@ -2302,7 +2249,7 @@ function TaskModal({
           <CircleCheck size={16} /> {task.done ? "Вернуть" : "Завершить"}
         </button>
       </div>
-    </Modal>
+    </PlannerModal>
   );
 }
 function CreateTaskModal({
@@ -2331,14 +2278,7 @@ function CreateTaskModal({
   const [time, setTime] = React.useState("");
   const [repeat, setRepeat] = React.useState<Task["repeat"]>("Нет");
   return (
-    <Modal title="Новая задача" onClose={onClose}>
-      <div className="modal-top">
-        <span>НОВАЯ ЗАДАЧА</span>
-        <Dialog.Close aria-label="Закрыть">
-          <X size={18} />
-        </Dialog.Close>
-      </div>
-      {projectTitle && <p className="project-hint">Проект · {projectTitle}</p>}
+    <PlannerModal onClose={onClose} title="Новая задача" canClose={!isCreating} caption={projectTitle ? `Проект · ${projectTitle}` : undefined}>
       <label>
         Название
         <input
@@ -2422,7 +2362,7 @@ function CreateTaskModal({
       >
         <Plus size={16} /> {isCreating ? "Создаю…" : "Создать"}
       </button>
-    </Modal>
+    </PlannerModal>
   );
 }
 function LessonModal({
@@ -2456,7 +2396,6 @@ function LessonModal({
   };
 
   const remove = async () => {
-    if (!window.confirm("Удалить этот урок из календаря?")) return;
     setError(null);
     setIsDeleting(true);
     try {
@@ -2468,14 +2407,7 @@ function LessonModal({
   };
 
   return (
-    <Modal title="Занятие" onClose={onClose}>
-      <div className="modal-top">
-        <span>УРОК · {lesson.time}</span>
-        <Dialog.Close aria-label="Закрыть">
-          <X size={18} />
-        </Dialog.Close>
-      </div>
-      <h2>{lesson.title.replace("Занятие · ", "")}</h2>
+    <PlannerModal onClose={onClose} title={lesson.title.replace("Занятие · ", "")} caption={`Урок · ${lesson.time}`}>
       <label>
         Тема урока
         <input
@@ -2494,13 +2426,7 @@ function LessonModal({
       </label>
       {error ? <p className="modal-error">{error}</p> : null}
       <div className="modal-footer">
-        <button
-          className="delete-button"
-          disabled={isSaving || isDeleting}
-          onClick={() => void remove()}
-        >
-          <Trash2 size={15} /> {isDeleting ? "Удаляю…" : "Удалить"}
-        </button>
+        <DeleteAction question="Удалить урок из календаря?" disabled={isSaving || isDeleting} onDelete={remove} />
         <button
           className="complete-modal"
           disabled={isSaving || isDeleting}
@@ -2509,7 +2435,7 @@ function LessonModal({
           <Check size={16} /> {isSaving ? "Сохраняю…" : "Сохранить"}
         </button>
       </div>
-    </Modal>
+    </PlannerModal>
   );
 }
 
@@ -2577,14 +2503,7 @@ function NotificationSettingsModal({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Modal title="Настройки уведомлений" onClose={onClose}>
-      <div className="modal-top">
-        <span>УВЕДОМЛЕНИЯ</span>
-        <Dialog.Close aria-label="Закрыть">
-          <X size={18} />
-        </Dialog.Close>
-      </div>
-      <h2>Не пропустить важное.</h2>
+    <PlannerModal onClose={onClose} title="Уведомления">
       {!desktop ? (
         <p className="notification-copy">
           Системные уведомления доступны в приложении NPlan для Mac. Веб-версия
@@ -2654,28 +2573,6 @@ function NotificationSettingsModal({ onClose }: { onClose: () => void }) {
           </div>
         </>
       )}
-    </Modal>
-  );
-}
-function Modal({
-  children,
-  onClose,
-  title,
-  reminder = false,
-}: {
-  children: React.ReactNode;
-  onClose: () => void;
-  title: string;
-  reminder?: boolean;
-}) {
-  return (
-    <StudioDialog
-      className="planner-modal planner-dialog-centered"
-      overlayClassName="reminder-calendar-overlay"
-      title={reminder ? "Напоминание" : title}
-      onClose={onClose}
-    >
-      {children}
-    </StudioDialog>
+    </PlannerModal>
   );
 }

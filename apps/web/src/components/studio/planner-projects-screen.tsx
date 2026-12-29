@@ -1,11 +1,9 @@
-import * as Dialog from "@radix-ui/react-dialog";
 import {
   ArrowLeft,
   ArrowUpRight,
   Check,
   FolderOpen,
   Plus,
-  X,
 } from "lucide-react";
 import { useId, useRef, useState, type FormEvent } from "react";
 import {
@@ -20,7 +18,7 @@ import {
 } from "@/hooks/use-planner-tasks";
 import type { PlannerCategory } from "@/lib/planner-data";
 import { ProjectDocuments } from "./project-documents";
-import { StudioDialog } from "./studio-dialog";
+import { PlannerModal } from "./planner-modal";
 import "./planner-projects-screen.css";
 
 const statuses: Record<ProjectStatus, string> = {
@@ -379,26 +377,9 @@ function ProjectEditor({
   }
 
   return (
-    <StudioDialog
-      className="planner-modal project-editor"
-      overlayClassName="project-editor-overlay"
-      canClose={!saving}
-      restoreFocus={restoreFocus}
-      onClose={onClose}
-    >
+    <PlannerModal className="project-editor" canClose={!saving} restoreFocus={restoreFocus}
+      title={project ? "Редактировать проект" : "Новый проект"} onClose={onClose}>
       <form onSubmit={submit}>
-        <div className="project-panel-title">
-          <Dialog.Title>
-            {project ? "Редактировать проект" : "Новый проект"}
-          </Dialog.Title>
-          <Dialog.Close
-            className="project-action project-icon-action"
-            aria-label="Закрыть"
-            disabled={saving}
-          >
-            <X size={18} />
-          </Dialog.Close>
-        </div>
         <label>
           Название
           <input
@@ -465,7 +446,7 @@ function ProjectEditor({
         )}
         <button
           type="submit"
-          className="project-action project-primary"
+          className="complete-modal"
           disabled={saving || !title.trim()}
         >
           {saving
@@ -475,7 +456,7 @@ function ProjectEditor({
               : "Создать проект"}
         </button>
       </form>
-    </StudioDialog>
+    </PlannerModal>
   );
 }
 

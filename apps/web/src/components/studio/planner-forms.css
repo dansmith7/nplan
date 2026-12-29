@@ -1,0 +1,290 @@
+/* One type scale, spacing system and set of controls for both NPlan surfaces. */
+.modal-backdrop, .journal-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgb(7 6 5 / 62%);
+  backdrop-filter: blur(7px);
+  animation: planner-fade 200ms ease both;
+}
+.planner-modal, .journal-dialog {
+  --form-ease: cubic-bezier(.22, 1, .32, 1);
+  --form-inset: clamp(20px, 4vw, 30px);
+  scroll-padding-block: 18px 90px;
+  --sheet: #faf9f6;
+  --field: #eeece7;
+  --field-hover: #e8e5de;
+  --field-focus: #fff;
+  --text: #201e1a;
+  --muted: #6b675e;
+  --focus: #8e6e34;
+  --action: #24221e;
+  --on-action: #faf9f6;
+  --danger: #a04035;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2368645c' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+  position: fixed;
+  z-index: 91;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  width: min(516px, calc(100vw - 28px));
+  max-height: calc(100dvh - 28px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: var(--form-inset);
+  border: none;
+  border-radius: 24px;
+  background: var(--sheet);
+  box-shadow: 0 32px 96px #0005, 0 6px 24px #0002;
+  color: var(--text);
+  color-scheme: light;
+  font: 400 16px/1.3 TTCommons, sans-serif;
+  letter-spacing: 0;
+  animation: planner-open 290ms var(--form-ease) both;
+}
+.journal-dialog, .journal-history, .project-category-filter, .project-document-select {
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23cbc5bb' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+}
+.journal-dialog {
+  --j-curve: var(--form-ease);
+  --j-text: var(--text);
+  --j-muted: var(--muted);
+  --j-gold: var(--action);
+  --sheet: #1c1b19;
+  --field: #2b2a27;
+  --field-hover: #34332f;
+  --field-focus: #33312e;
+  --text: #f7f3ea;
+  --muted: #bbb6ab;
+  --focus: #ebcb92;
+  --action: #efd198;
+  --on-action: #211b13;
+  --danger: #e7a497;
+
+  color-scheme: dark;
+}
+.planner-modal.movie-editor { width: min(620px, calc(100vw - 28px)); }
+.planner-modal.planner-confirm { width: min(392px, calc(100vw - 28px)); z-index: 93; }
+.modal-backdrop:has(+ .planner-confirm) { z-index: 92; }
+.journal-dialog-overlay[data-state=closed] { animation: planner-fade 180ms ease reverse both; }
+.journal-dialog[data-state=closed] { animation: planner-close 180ms ease both; }
+@keyframes planner-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes planner-open { from { opacity: 0; transform: translate(-50%, calc(-50% + 12px)) scale(.98); } to { opacity: 1; transform: translate(-50%, -50%); } }
+@keyframes planner-close { to { opacity: 0; transform: translate(-50%, calc(-50% + 8px)) scale(.99); } }
+
+.modal-top, .journal-dialog-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+:is(.modal-top, .journal-dialog-heading) p {
+  margin: 0 0 7px;
+  color: var(--focus);
+  font-size: 14px;
+}
+.journal-dialog-heading p::first-letter { text-transform: uppercase; }
+:is(.modal-top, .journal-dialog-heading) h2 {
+  margin: 0;
+  color: var(--text);
+  font: 400 clamp(29px, 6vw, 37px)/1.07 Georgia, serif;
+  letter-spacing: -.05em;
+  overflow-wrap: anywhere;
+}
+:is(.modal-top, .journal-dialog-heading) button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--field);
+  color: var(--muted);
+  cursor: pointer;
+}
+:is(.modal-top, .journal-dialog-heading) button:hover { color: var(--text); background: var(--field-hover); }
+.modal-two-columns, .journal-input-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+:is(.planner-modal, .journal-dialog) label {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 6px;
+  color: var(--muted);
+  font: 500 14px/1.25 TTCommons, sans-serif;
+  letter-spacing: 0;
+}
+.planner-modal > label, .project-editor form > label, .modal-two-columns { margin-bottom: 16px; }
+:is(.planner-modal, .journal-dialog) :is(input:not([type=checkbox]), select, textarea) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  margin: 0;
+  padding: 11px 14px;
+  border: none;
+  border-radius: 12px;
+  background-color: var(--field);
+  color: var(--text);
+  font: 400 16px/1.4 TTCommons, sans-serif;
+  letter-spacing: 0;
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+:is(.planner-modal, .journal-dialog) :is(input:not([type=checkbox]), textarea, select):hover {
+  background-color: var(--field-hover);
+}
+:is(.planner-modal, .journal-dialog) :is(input:not([type=checkbox]), textarea, select):focus {
+  outline: none;
+  background-color: var(--field-focus);
+  box-shadow: inset 0 -2px var(--focus), 0 4px 16px #211a1110;
+}
+:is(.planner-modal, .journal-dialog) :is(input, textarea)::placeholder { color: var(--muted); }
+:is(.planner-modal, .journal-dialog) textarea { min-height: 80px; resize: vertical; }
+:is(.planner-modal, .journal-dialog) select {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 44px;
+  text-overflow: ellipsis;
+  background-image: var(--chevron);
+  background-repeat: no-repeat;
+  background-size: 20px;
+  background-position: right 13px center;
+}
+:is(.planner-modal, .journal-dialog) input::-webkit-calendar-picker-indicator {
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 2px;
+  cursor: pointer;
+  opacity: .7;
+}
+:is(.planner-modal, .journal-dialog) input:is([type=date], [type=time]) { height: 46px; }
+:is(.planner-modal, .journal-dialog) input::-webkit-date-and-time-value { text-align: left; }
+:is(.planner-modal, .journal-dialog) :is(button, summary, input[type=checkbox]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+:is(.planner-modal, .journal-dialog) button {
+  transition: background-color 180ms ease, color 180ms ease, transform 180ms var(--form-ease);
+}
+.planner-modal button:active:not(:disabled) { transform: scale(.98); }
+.modal-footer, .journal-dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 24px;
+  gap: 8px;
+}
+:is(.planner-modal, .journal-dialog) :is(.complete-modal, .save-task, .delete-button, .journal-primary, .journal-secondary, .journal-remove > :where(button)) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 17px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 13px;
+  cursor: pointer;
+  color: var(--text);
+  background: var(--field);
+  font: 600 15px/1.1 TTCommons, sans-serif;
+}
+:is(.planner-modal, .journal-dialog) :is(.complete-modal, .journal-primary) {
+  color: var(--on-action);
+  background: var(--action);
+}
+.planner-modal > .complete-modal, .project-editor form > .complete-modal { display: flex; margin: 8px 0 0 auto; }
+.planner-confirm .complete-modal { background: var(--danger); }
+:is(.planner-modal, .journal-dialog) :is(.save-task, .journal-secondary):hover { background: var(--field-hover); }
+:is(.planner-modal, .journal-dialog) :is(.complete-modal, .journal-primary):hover { filter: brightness(1.09); }
+:is(.planner-modal, .journal-dialog) button:disabled { opacity: .48; cursor: not-allowed; }
+.planner-modal .delete-button, .journal-dialog .journal-remove button {
+  color: var(--danger);
+  background: none;
+  margin-right: auto;
+  padding: 0 4px;
+  font-size: 14px;
+}
+.planner-modal .delete-button:hover, .journal-dialog .journal-remove button:hover { background: color-mix(in srgb, var(--danger) 9%, transparent); }
+.modal-error { margin: 8px 0; color: var(--danger, var(--overdue)); font-size: 15px; }
+.attachment-button, .movie-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+}
+.movie-source { margin-bottom: 15px; }
+.movie-details .movie-form-grid { margin-top: 12px; }
+.planner-modal .movie-details summary { font-size: 15px; }
+.planner-modal .movie-form-grid .kinopoisk-title-input { margin-top: 0; }
+.planner-modal .inbox-collection-heading { margin: -10px 0 20px; }
+:is(.journal-extra, .movie-details) summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  list-style: none;
+  padding: 0 13px 0 0;
+  min-height: 44px;
+  color: var(--text);
+  font: 600 16px/1.25 TTCommons, sans-serif;
+  cursor: pointer;
+}
+:is(.journal-extra, .movie-details) summary::-webkit-details-marker { display: none; }
+:is(.journal-extra, .movie-details) summary::after {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: var(--chevron) center / contain no-repeat;
+  transition: rotate 230ms var(--form-ease);
+}
+:is(.journal-extra, .movie-details)[open] summary::after { rotate: 180deg; }
+:is(.journal-extra, .movie-details)[open] > :not(summary) { margin-top: 12px; animation: journal-in 250ms var(--form-ease); }
+@media (max-width: 520px) {
+  .planner-modal, .planner-modal.movie-editor, .journal-dialog {
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    border-radius: 20px;
+    --form-inset: 18px;
+  }
+  .modal-two-columns { gap: 10px; }
+  .modal-two-columns select { padding-left: 11px; padding-right: 36px; }
+  .modal-footer {
+    position: sticky;
+    bottom: calc(-1 * var(--form-inset));
+    z-index: 2;
+    margin: 14px calc(-1 * var(--form-inset)) calc(-1 * var(--form-inset));
+    padding: 14px var(--form-inset) max(env(safe-area-inset-bottom), var(--form-inset));
+    background: var(--sheet);
+  }
+  .planner-modal > .complete-modal, .project-editor form > .complete-modal { width: 100%; }
+  .journal-dialog-actions { margin-top: 16px; }
+  .modal-footer button, .journal-dialog-actions button { flex: 1 1 auto; }
+  .modal-footer .delete-button { order: 3; flex-basis: 100%; }
+}
+@media (max-width: 380px) {
+  .modal-two-columns { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.journal-extra, .movie-details) summary::after { transition: none; }
+  .planner-modal, .modal-backdrop, .planner-modal * { animation: none !important; transition: none !important; }
+}
+@media (forced-colors: active) {
+  :is(.planner-modal, .journal-dialog) :is(input, select, textarea, button) { border: 1px solid ButtonText; }
+  :is(.planner-modal, .journal-dialog) select { appearance: auto; }
+}

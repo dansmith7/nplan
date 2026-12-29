@@ -1,0 +1,315 @@
+.journal-report-grid { display: grid; gap: 20px; margin-block: 6px; }
+.journal-metric {
+  --metric-color: #ead091;
+  --metric-accent: var(--metric-color);
+  display: grid;
+  min-width: 0;
+}
+.journal-metric[data-metric=mood] { --metric-color: #edbbac; }
+.journal-metric[data-metric=clarity] { --metric-color: #cad8af; }
+.journal-metric[data-metric=sleepiness] { --metric-color: #d3b8ed; }
+.journal-metric[data-tone=soft] { --metric-accent: color-mix(in srgb, var(--metric-color) 60%, #777572); }
+.journal-metric[data-tone=gray] { --metric-accent: #aaa9a6; }
+.journal-metric[data-tone=faint] { --metric-accent: #797977; }
+.journal-metric[data-tone=empty] { --metric-accent: #98958f; }
+
+.journal-metric-heading, .journal-metric-heading > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.journal-metric-heading {
+  justify-content: space-between;
+  color: var(--j-text);
+  font-size: 17px;
+  font-weight: 600;
+}
+.journal-metric-heading svg, .journal-metric-number {
+  color: var(--metric-accent);
+  transition: color 190ms ease;
+}
+.journal-metric-heading .journal-metric-number {
+  align-items: baseline;
+  gap: 3px;
+  font-size: 21px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.journal-metric:is([data-tone=faint], [data-tone=empty]) .journal-metric-number { color: #b6b5b1; }
+.journal-metric-number small { color: var(--j-muted); font: 400 13px TTCommons, sans-serif; }
+
+.journal-metric-slider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
+}
+
+.journal-metric-track {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  border-radius: 6px;
+  background: #403f3c;
+}
+
+.journal-metric-range {
+  position: absolute;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--metric-accent);
+  transition: right 220ms var(--j-curve), opacity 150ms ease, background-color 190ms ease;
+}
+.journal-metric[data-set=false] .journal-metric-range { opacity: 0; }
+
+/* Radix positions the thumb wrapper and range with inline percentages.
+   Override those only during direct manipulation, then ease to the chosen step. */
+.journal-metric-slider > span:has(> .journal-metric-thumb) {
+  transition: left 220ms var(--j-curve);
+}
+.journal-metric-slider[data-dragging] > span:has(> .journal-metric-thumb) {
+  left: clamp(9px, var(--drag-position), 100% - 9px) !important;
+  transition: none;
+}
+.journal-metric-slider[data-dragging] .journal-metric-range {
+  right: calc(100% - var(--drag-position)) !important;
+  transition: background-color 140ms ease;
+}
+
+.journal-metric-thumb {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--metric-accent);
+  border-radius: 50%;
+  background: var(--metric-accent);
+  box-shadow: 0 0 0 3px var(--sheet);
+  transition: scale 180ms var(--j-curve), box-shadow 170ms ease, border-color 170ms ease, background-color 170ms ease;
+}
+.journal-metric-slider:active .journal-metric-thumb {
+  scale: 1.12;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--metric-accent) 15%, transparent);
+}
+.journal-metric[data-set=false] .journal-metric-thumb { background: var(--sheet); }
+.journal-metric-thumb:focus-visible { outline: 2px solid #fff0d0; outline-offset: 4px; }
+
+.journal-metric-endpoints {
+  display: flex;
+  justify-content: space-between;
+  gap: 7px;
+  color: var(--j-muted);
+  font-size: 13px;
+  line-height: 1.15;
+}
+.journal-metric-endpoints span:last-child { text-align: right; }
+
+.journal-sleep-time {
+  --clock-accent: #d3b8ed;
+  display: grid;
+  gap: 8px;
+  padding: 0;
+}
+.journal-sleep-time[data-time=wakeTime] { --clock-accent: #ead091; }
+
+.journal-time-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+
+.journal-time-field {
+  --field-accent: #d3b8ed;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 8px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--field);
+  color: var(--j-muted);
+  font: 600 13px TTCommons, sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 200ms var(--j-curve), border-color 200ms var(--j-curve);
+}
+.journal-time-field[data-time=wakeTime] { --field-accent: #ead091; }
+.journal-time-field svg { grid-row: span 2; color: var(--field-accent); }
+.journal-time-field strong { color: var(--j-text); font-size: 25px; font-variant-numeric: tabular-nums; line-height: 1; }
+.journal-time-field[aria-pressed=true] {
+  color: var(--field-accent);
+  background: color-mix(in srgb, var(--field-accent) 14%, var(--sheet));
+}
+
+.journal-time-field[aria-pressed=true] strong { color: var(--field-accent); }
+.journal-clock-panel { display: grid; justify-items: center; gap: 10px; padding: 3px 0; }
+
+.journal-clock-parts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--field);
+}
+.journal-clock-parts button {
+  min-height: 34px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--j-muted);
+  font: 600 13px TTCommons, sans-serif;
+  cursor: pointer;
+  transition: background-color 200ms var(--j-curve), color 200ms var(--j-curve);
+}
+.journal-clock-parts button[aria-pressed=true] { background: #45423e; color: var(--clock-accent); }
+.journal-clock-parts button:disabled { opacity: .48; cursor: default; }
+
+.journal-clock-dial {
+  position: relative;
+  box-sizing: border-box;
+  width: min(226px, 100%);
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--sheet) 12%, #302f2c 99%);
+  isolation: isolate;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.journal-clock-dial:active { cursor: grabbing; }
+.journal-clock-dial:focus-visible { outline: 2px solid #f1cf8b; outline-offset: 4px; }
+.journal-clock-dial > * { pointer-events: none; }
+
+.journal-clock-rim, .journal-clock-inner {
+  position: absolute;
+  inset: 5%;
+  border: 1px solid #ffffff09;
+  border-radius: 50%;
+}
+.journal-clock-inner { inset: 17%; border-color: #ffffff10; }
+.journal-clock-hand {
+  position: absolute;
+  left: calc(50% - 1px);
+  bottom: 50%;
+  width: 2px;
+  border-radius: 2px;
+  transform-origin: 50% 100%;
+  background: color-mix(in srgb, var(--clock-accent) 68%, #2d251a);
+  transition: rotate 260ms var(--j-curve), height 180ms var(--j-curve);
+}
+.journal-clock-hand[data-outer=true] {
+  background: linear-gradient(to bottom, var(--clock-accent), transparent 25% 45%, var(--clock-accent));
+}
+.journal-clock-dial[data-dragging] .journal-clock-hand {
+  transition: height 140ms var(--j-curve);
+}
+
+.journal-clock-cap, .journal-clock-hub, .journal-clock-tick, .journal-clock-number {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.journal-clock-cap {
+  --clock-knob: 27px;
+  left: 50%;
+  top: 0;
+  width: var(--clock-knob);
+  height: var(--clock-knob);
+  border-radius: 50%;
+  background: var(--clock-accent);
+  transition: scale 180ms var(--j-curve), background-color 180ms ease;
+}
+.journal-clock-dial:active .journal-clock-cap { scale: 1.08; }
+.journal-clock-hub { left: 50%; top: 50%; width: 6px; height: 6px; border-radius: 50%; background: var(--clock-accent); }
+.journal-clock-tick { width: 2px; height: 2px; border-radius: 50%; background: #9c896a; }
+
+/* Keep the digits legible even while the cap passes between labels. */
+.journal-clock-labels {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: difference;
+  animation: journal-dial-in 200ms var(--j-curve);
+}
+@keyframes journal-dial-in {
+  from { opacity: .4; }
+  to { opacity: 1; }
+}
+.journal-clock-number {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  color: #fff6e3;
+  font: 600 15px/1 TTCommons, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.journal-clock-number[data-inner=true] { color: #e2d4bf; font-size: 13px; }
+
+.journal-clock-mode {
+  display: inline-flex;
+  justify-self: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 33px;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--j-muted);
+  font: 600 13px TTCommons, sans-serif;
+  cursor: pointer;
+}
+.journal-clock-mode:hover { background: var(--field); color: var(--j-text); }
+
+.journal-duration {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 5px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.journal-duration strong {
+  color: var(--j-gold);
+  font: 400 24px/1.1 Georgia, serif;
+  white-space: nowrap;
+}
+.journal-night-details { display: grid; gap: 9px; }
+.journal-dialog .journal-night-details label {
+  grid-template-columns: minmax(0, 1fr) 84px;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+}
+.journal-night-details input[type=number] { text-align: center; appearance: textfield; }
+.journal-night-details input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.journal-remove { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; color: var(--muted); font-size: 14px; }
+.journal-remove span { flex-basis: 100%; }
+.journal-dialog .journal-remove button { margin: 0; min-height: 36px; }
+.journal-dialog .journal-remove button + button { color: var(--text); }
+@media (max-width: 420px) {
+  .journal-report-grid { gap: 16px; }
+  .journal-time-field { padding-inline: 9px; gap: 3px 6px; }
+  .journal-time-field strong { font-size: 21px; }
+  .journal-duration strong { font-size: 20px; }
+  .journal-input-pair { gap: 9px; }
+  .journal-input-pair label { align-content: end; }
+  .journal-dialog .journal-input-pair select { padding-left: 9px; padding-right: 37px; }
+}
+@media (max-width: 360px) {
+  .journal-input-pair { grid-template-columns: minmax(0, 1fr); }
+  .journal-time-field svg { display: none; }
+  .journal-time-field { grid-template-columns: 1fr; }
+}
+@media (max-height: 920px) {
+  .journal-dialog:has(.journal-sleep-time) .journal-dialog-heading { margin-bottom: 12px; }
+  .journal-entry-form:has(.journal-sleep-time), .journal-sleep-time { gap: 6px; }
+  .journal-sleep-time .journal-clock-panel { gap: 7px; padding: 0; }
+  .journal-dialog .journal-clock-dial { width: min(212px, 100%); }
+  .journal-dialog .journal-night-details { margin-top: 4px; }
+  .journal-dialog:has(.journal-sleep-time) .journal-dialog-actions { margin-top: 12px; }
+}

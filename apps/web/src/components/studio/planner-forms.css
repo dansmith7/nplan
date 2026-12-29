@@ -198,7 +198,7 @@
   cursor: pointer;
   color: var(--text);
   background: var(--field);
-  font: 600 15px/1.1 TTCommons, sans-serif;
+  font: 600 15px/1.2 TTCommons, sans-serif;
 }
 :is(.planner-modal, .journal-dialog) :is(.complete-modal, .journal-primary) {
   color: var(--on-action);

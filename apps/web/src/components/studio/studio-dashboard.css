@@ -1,8 +1,13 @@
+/* TT Commons has a 0.63em cap height. Center capitals against icons while
+   preserving the original 1em ascent + descent and 0.15em line gap. */
 @font-face {
   font-family: TTCommons;
   src: url("../../assets/fonts/tt-commons/tt-commons/TTF/TTCommons-Regular.ttf")
     format("truetype");
   font-weight: 400;
+  ascent-override: 81.5%;
+  descent-override: 18.5%;
+  line-gap-override: 15%;
   font-display: swap;
 }
 html.studio-shell-active,
@@ -44,6 +49,9 @@ html.studio-shell-active.tauri-window #root {
   src: url("../../assets/fonts/tt-commons/tt-commons/TTF/TTCommons-DemiBold.ttf")
     format("truetype");
   font-weight: 600;
+  ascent-override: 81.5%;
+  descent-override: 18.5%;
+  line-gap-override: 15%;
   font-display: swap;
 }
 .calendar-create {
